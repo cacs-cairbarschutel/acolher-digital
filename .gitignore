@@ -23,7 +23,7 @@ dist-ssr
 *.sln
 *.sw?
 
-# Local docs (mantem apenas a pasta docs/ no repositorio remoto)
+# Local docs (mantem apenas o DESIGN.md na pasta docs/)
 docs/*
-!docs/.gitkeep
+!docs/DESIGN.md
 

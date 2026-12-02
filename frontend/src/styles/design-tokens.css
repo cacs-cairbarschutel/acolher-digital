@@ -1,0 +1,200 @@
+/**
+ * Design System AcolherDigital v3.1 — Tokens CSS oficiais (Light & Dark Mode)
+ * Fonte de verdade: docs/DESIGN_v3.md (Seções 3, 4, 5, 8.8 e 14.1)
+ */
+
+:root {
+  color-scheme: light;
+
+  /* Surfaces — Light */
+  --color-surface-canvas: #f4f7fa;
+  --color-surface-primary: #ffffff;
+  --color-surface-secondary: #f8fafc;
+  --color-surface-tertiary: #eef2f6;
+  --color-surface-disabled: #f1f5f9;
+  --color-surface-control: #ffffff;
+
+  /* Borders — Light */
+  --color-border-default: #d8e1ea; /* Estrutural / divisores */
+  --color-border-strong: #78889a; /* Controles interativos (>= 3:1 WCAG 2.2 SC 1.4.11) */
+  --color-border-error: #dc2626;
+  --color-border-success: #059669;
+
+  /* Text — Light */
+  --color-text-primary: #122538;
+  --color-text-secondary: #334155;
+  --color-text-muted: #526274;
+  --color-text-disabled: #64748b;
+  --color-text-on-brand: #ffffff;
+  --color-text-on-gold: #122538;
+
+  /* Brand — Light */
+  --color-brand-blue: #1976b2;
+  --color-brand-blue-interactive: #145e8f;
+  --color-brand-blue-hover: #104b73;
+  --color-brand-blue-active: #0c3b5c;
+  --color-brand-blue-soft: #eaf3f9;
+  --color-brand-navy: #122538; /* Constante institucional (nunca usar como texto no Dark Mode) */
+  --color-brand-gold: #f2b705;
+  --color-brand-gold-hover: #d9a304;
+  --color-brand-gold-soft: #fef9c3;
+  --color-brand-gold-soft-fg: #122538;
+
+  /* Semantic status — Light */
+  --color-danger-bg: #fef2f2;
+  --color-danger-fg: #991b1b;
+  --color-danger-border: #fecaca;
+  --color-danger-icon: #b91c1c;
+  --color-danger-solid-bg: #b91c1c;
+  --color-danger-solid-hover: #991b1b;
+  --color-danger-solid-fg: #ffffff;
+
+  --color-warning-bg: #fffbeb;
+  --color-warning-fg: #713f12;
+  --color-warning-border: #fde68a;
+  --color-warning-icon: #b45309;
+
+  --color-info-bg: #eff6ff;
+  --color-info-fg: #1e40af;
+  --color-info-border: #bfdbfe;
+  --color-info-icon: #1d4ed8;
+
+  --color-success-bg: #ecfdf5;
+  --color-success-fg: #065f46;
+  --color-success-border: #a7f3d0;
+  --color-success-icon: #047857;
+
+  --color-neutral-bg: #f1f5f9;
+  --color-neutral-fg: #334155;
+  --color-neutral-border: #cbd5e1;
+  --color-neutral-icon: #475569;
+
+  /* Interaction, Overlays & Feedback — Light */
+  --color-focus-ring: #145e8f;
+  --color-overlay-backdrop: rgba(18, 37, 56, 0.45);
+  --color-tooltip-bg: #122538;
+  --color-tooltip-fg: #ffffff;
+  --color-tooltip-border: #122538;
+  --color-skeleton-base: #e2e8f0;
+  --color-skeleton-highlight: #f1f5f9;
+
+  /* Elevation — Light (Seção 5.3 e 14.1) */
+  --shadow-level-0: none;
+  --shadow-level-1: 0 1px 2px rgba(18, 37, 56, 0.05);
+  --shadow-level-2: 0 6px 16px rgba(18, 37, 56, 0.12);
+  --shadow-level-3: 0 16px 36px rgba(18, 37, 56, 0.18);
+
+  /* Typography */
+  --font-family-base: Roboto, Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-size-body: 1rem;
+  --line-height-body: 1.6;
+
+  /* Spacing (múltiplos de 4px) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+
+  /* Geometry */
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-dialog: 16px;
+  --radius-pill: 9999px;
+
+  /* Layout */
+  --sidebar-width-expanded: 256px;
+  --sidebar-width-collapsed: 72px;
+  --content-max-width: 1440px;
+
+  /* Motion (Seção 5.4 e 14.1) */
+  --transition-fast: 150ms ease;
+  --transition-standard: 200ms ease;
+  --transition-sidebar: 200ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Surfaces — Dark (ardósia, sem preto puro) */
+  --color-surface-canvas: #0b131e;
+  --color-surface-primary: #131f2e;
+  --color-surface-secondary: #1a293b;
+  --color-surface-tertiary: #223449;
+  --color-surface-disabled: #162232;
+  --color-surface-control: #1a293b;
+
+  /* Borders — Dark */
+  --color-border-default: #34465a; /* Estrutural / divisores */
+  --color-border-strong: #698099; /* Controles interativos (>= 3:1 sobre #131F2E, #1A293B e #223449) */
+  --color-border-error: #f87171;
+  --color-border-success: #4ade80;
+
+  /* Text — Dark */
+  --color-text-primary: #f8fafc;
+  --color-text-secondary: #d7e0ea;
+  --color-text-muted: #aab8c8;
+  --color-text-disabled: #74869a;
+  --color-text-on-brand: #092033;
+  --color-text-on-gold: #092033;
+
+  /* Brand — Dark */
+  --color-brand-blue: #66b7e8;
+  --color-brand-blue-interactive: #66b7e8;
+  --color-brand-blue-hover: #83c7ef;
+  --color-brand-blue-active: #4fa3d9;
+  --color-brand-blue-soft: #172f43;
+  /* --color-brand-navy permanece #122538 (não sobrescrever no Dark Mode) */
+  --color-brand-gold: #f2b705;
+  --color-brand-gold-hover: #f7c93b;
+  --color-brand-gold-soft: #3a3008;
+  --color-brand-gold-soft-fg: #f2b705;
+
+  /* Semantic status — Dark */
+  --color-danger-bg: #421d24;
+  --color-danger-fg: #fda4af;
+  --color-danger-border: #73313b;
+  --color-danger-icon: #f87171;
+  --color-danger-solid-bg: #f87171;
+  --color-danger-solid-hover: #fca5a5;
+  --color-danger-solid-fg: #092033;
+
+  --color-warning-bg: #3d2f0a;
+  --color-warning-fg: #fde68a;
+  --color-warning-border: #70551a;
+  --color-warning-icon: #fbbf24;
+
+  --color-info-bg: #122d45;
+  --color-info-fg: #93c5fd;
+  --color-info-border: #24527a;
+  --color-info-icon: #60a5fa;
+
+  --color-success-bg: #12352b;
+  --color-success-fg: #86efac;
+  --color-success-border: #22634c;
+  --color-success-icon: #4ade80;
+
+  --color-neutral-bg: #273547;
+  --color-neutral-fg: #cbd5e1;
+  --color-neutral-border: #41536a;
+  --color-neutral-icon: #94a3b8;
+
+  /* Interaction, Overlays & Feedback — Dark */
+  --color-focus-ring: #83c7ef;
+  --color-overlay-backdrop: rgba(4, 9, 16, 0.72);
+  --color-tooltip-bg: #223449;
+  --color-tooltip-fg: #f8fafc;
+  --color-tooltip-border: #698099;
+  --color-skeleton-base: #1a293b;
+  --color-skeleton-highlight: #263950;
+
+  /* Elevation — Dark (profundidade apoiada em superfície + borda) */
+  --shadow-level-0: none;
+  --shadow-level-1: none;
+  --shadow-level-2: 0 8px 20px rgba(4, 9, 16, 0.45);
+  --shadow-level-3: 0 20px 44px rgba(4, 9, 16, 0.62);
+}

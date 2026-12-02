@@ -1,0 +1,96 @@
+/**
+ * Integração do Design System AcolherDigital v3.1 com Tailwind CSS v4.
+ * Mapeia variáveis CSS centralizadas para tokens utilitários semânticos,
+ * garantindo alternância instantânea entre Light e Dark Mode sem HEX hardcoded.
+ */
+
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  /* Surfaces */
+  --color-surface-canvas: var(--color-surface-canvas);
+  --color-surface-primary: var(--color-surface-primary);
+  --color-surface-secondary: var(--color-surface-secondary);
+  --color-surface-tertiary: var(--color-surface-tertiary);
+  --color-surface-disabled: var(--color-surface-disabled);
+  --color-surface-control: var(--color-surface-control);
+
+  /* Borders */
+  --color-border-default: var(--color-border-default);
+  --color-border-strong: var(--color-border-strong);
+  --color-border-error: var(--color-border-error);
+  --color-border-success: var(--color-border-success);
+
+  /* Text */
+  --color-text-primary: var(--color-text-primary);
+  --color-text-secondary: var(--color-text-secondary);
+  --color-text-muted: var(--color-text-muted);
+  --color-text-disabled: var(--color-text-disabled);
+  --color-text-on-brand: var(--color-text-on-brand);
+  --color-text-on-gold: var(--color-text-on-gold);
+
+  /* Brand */
+  --color-brand-blue: var(--color-brand-blue);
+  --color-brand-blue-interactive: var(--color-brand-blue-interactive);
+  --color-brand-blue-hover: var(--color-brand-blue-hover);
+  --color-brand-blue-active: var(--color-brand-blue-active);
+  --color-brand-blue-soft: var(--color-brand-blue-soft);
+  --color-brand-navy: var(--color-brand-navy);
+  --color-brand-gold: var(--color-brand-gold);
+  --color-brand-gold-hover: var(--color-brand-gold-hover);
+  --color-brand-gold-soft: var(--color-brand-gold-soft);
+  --color-brand-gold-soft-fg: var(--color-brand-gold-soft-fg);
+
+  /* Semantic status */
+  --color-danger-bg: var(--color-danger-bg);
+  --color-danger-fg: var(--color-danger-fg);
+  --color-danger-border: var(--color-danger-border);
+  --color-danger-icon: var(--color-danger-icon);
+  --color-danger-solid-bg: var(--color-danger-solid-bg);
+  --color-danger-solid-hover: var(--color-danger-solid-hover);
+  --color-danger-solid-fg: var(--color-danger-solid-fg);
+
+  --color-warning-bg: var(--color-warning-bg);
+  --color-warning-fg: var(--color-warning-fg);
+  --color-warning-border: var(--color-warning-border);
+  --color-warning-icon: var(--color-warning-icon);
+
+  --color-info-bg: var(--color-info-bg);
+  --color-info-fg: var(--color-info-fg);
+  --color-info-border: var(--color-info-border);
+  --color-info-icon: var(--color-info-icon);
+
+  --color-success-bg: var(--color-success-bg);
+  --color-success-fg: var(--color-success-fg);
+  --color-success-border: var(--color-success-border);
+  --color-success-icon: var(--color-success-icon);
+
+  --color-neutral-bg: var(--color-neutral-bg);
+  --color-neutral-fg: var(--color-neutral-fg);
+  --color-neutral-border: var(--color-neutral-border);
+  --color-neutral-icon: var(--color-neutral-icon);
+
+  /* Interaction, Overlays & Feedback */
+  --color-focus-ring: var(--color-focus-ring);
+  --color-tooltip-bg: var(--color-tooltip-bg);
+  --color-tooltip-fg: var(--color-tooltip-fg);
+  --color-tooltip-border: var(--color-tooltip-border);
+  --color-skeleton-base: var(--color-skeleton-base);
+  --color-skeleton-highlight: var(--color-skeleton-highlight);
+
+  /* Typography */
+  --font-sans: var(--font-family-base);
+
+  /* Radii */
+  --radius-control: var(--radius-control);
+  --radius-card: var(--radius-card);
+  --radius-dialog: var(--radius-dialog);
+  --radius-pill: var(--radius-pill);
+
+  /* Shadows */
+  --shadow-level-1: var(--shadow-level-1);
+  --shadow-level-2: var(--shadow-level-2);
+  --shadow-level-3: var(--shadow-level-3);
+}
