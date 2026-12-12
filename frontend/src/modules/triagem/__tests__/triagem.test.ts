@@ -22,9 +22,11 @@ describe('Domínio Triagem — validadores, compatibilidade e exportação segur
     expect(result.fieldErrors.disponibilidades).toBeDefined();
   });
 
-  it('ordena fila por prioridade decrescente corretamente', () => {
+  it('ordena fila priorizando urgenciaAguda e prioridade canônica decrescente (Alta > Média > Baixa)', () => {
     const sorted = sortQueueItems(INITIAL_QUEUE_PATIENTS, 'prioridade', 'desc');
-    expect(sorted[0]?.prioridade).toBe('Muito Alta');
+    expect(sorted[0]?.prioridade).toBe('Alta');
+    expect(sorted[0]?.urgenciaAguda).toBe(true);
+    expect(sorted[sorted.length - 1]?.prioridade).toBe('Baixa');
   });
 
   it('não busca em campos clínicos quando includeClinicalSearch é false', () => {
@@ -57,6 +59,24 @@ describe('Domínio Triagem — validadores, compatibilidade e exportação segur
     ).length;
 
     expect(compatibleCount).toBeGreaterThan(0);
+  });
+
+  it('bloqueia psicólogo exclusivamente Online para menores de até 15 anos (RN-13)', () => {
+    const minorPatient = {
+      ...INITIAL_QUEUE_PATIENTS[0],
+      idade: 14,
+      modalidade: 'Online' as const,
+      disponibilidades: [],
+    };
+    const onlineOnlyPsych = INITIAL_AVAILABLE_PSYCHOLOGISTS.find(
+      (psych) => psych.modalidades.length === 1 && psych.modalidades[0] === 'Online',
+    )!;
+    const inPersonPsych = INITIAL_AVAILABLE_PSYCHOLOGISTS.find((psych) =>
+      psych.modalidades.includes('Presencial'),
+    )!;
+
+    expect(isVolunteerCompatible(onlineOnlyPsych, minorPatient)).toBe(false);
+    expect(isVolunteerCompatible(inPersonPsych, minorPatient)).toBe(true);
   });
 
   it('gera especificação Excel operacional da fila sem parecer clínico de triagem', () => {

@@ -132,7 +132,7 @@ export function QueueTableView({
                 </td>
 
                 <td className="whitespace-nowrap px-3 py-3.5 xl:px-4">
-                  <PriorityBadge priority={item.prioridade} />
+                  <PriorityBadge priority={item.prioridade} urgenciaAguda={item.urgenciaAguda} />
                 </td>
 
                 <td className="whitespace-nowrap px-3 py-3.5 xl:px-4">

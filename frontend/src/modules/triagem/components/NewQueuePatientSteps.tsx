@@ -14,7 +14,7 @@ import { Input } from '../../../shared/components/ui/Input';
 import { Select } from '../../../shared/components/ui/Select';
 import { Textarea } from '../../../shared/components/ui/Textarea';
 import type { AvailabilitySlot } from '../../../shared/types/schedule';
-import { formatBirthDateMask } from '../../../shared/utils/date';
+import { calculateAgeFromBirthDate, formatBirthDateMask } from '../../../shared/utils/date';
 import { formatCpfMask, formatPhoneMask } from '../../../shared/utils/document';
 import {
   ContactPersonFieldset,
@@ -40,10 +40,10 @@ export interface NewQueueWizardFormState {
   email: string;
   endereco: string;
   guardianNome: string;
+  guardianCpf: string;
   guardianVinculo: string;
   guardianTelefone: string;
-  emergencyNome: string;
-  emergencyVinculo: string;
+  emergencyNomeParentesco: string;
   emergencyTelefone: string;
   limitacao: string;
   participaProgramaSocial: SocialProgramAnswer;
@@ -78,6 +78,9 @@ export function IdentificationStep({
   fieldErrors,
   onFieldChange,
 }: WizardStepProps & { nextProntuario: string }) {
+  const idadeCalculada = calculateAgeFromBirthDate(form.dataNascimento);
+  const isMinor = idadeCalculada !== null && idadeCalculada <= 15;
+
   return (
     <div className="space-y-4">
       <div className="grid gap-3 sm:grid-cols-3">
@@ -128,9 +131,11 @@ export function IdentificationStep({
         />
         <Select
           label="Sexo"
+          required
           placeholder="Selecione..."
           options={SEXO_OPTIONS}
           value={form.sexo}
+          error={fieldErrors.sexo}
           onChange={(event) => onFieldChange('sexo', event.target.value)}
         />
       </div>
@@ -182,8 +187,11 @@ export function IdentificationStep({
         <Input
           label="E-mail"
           type="email"
+          required
           placeholder="paciente@exemplo.com"
+          helperText="Utilizado para notificações de agendamento e envio de documentos para assinatura."
           value={form.email}
+          error={fieldErrors.email}
           onChange={(event) => onFieldChange('email', event.target.value)}
         />
       </div>
@@ -195,35 +203,61 @@ export function IdentificationStep({
         onChange={(event) => onFieldChange('endereco', event.target.value)}
       />
 
+      {isMinor && (
+        <Alert variant="warning" title="Menor de até 15 anos — Regras obrigatórias (RN-06 / RN-13)">
+          Informe nome, CPF e telefone válidos do responsável legal. A modalidade de atendimento será
+          definida como <strong>Presencial</strong>.
+        </Alert>
+      )}
+
       <ContactPersonFieldset
-        legend="Responsável legal (se houver)"
+        legend={isMinor ? 'Responsável legal (obrigatório até 15 anos)' : 'Responsável legal (se houver)'}
         legendClassName="text-sm text-text-primary"
+        showCpf
+        required={isMinor}
         vinculoLabel="Vínculo / parentesco"
         nomePlaceholder="Nome do responsável"
         vinculoPlaceholder="Ex.: Mãe, pai, tutor"
         telefonePlaceholder="(11) 90000-0000"
         nome={form.guardianNome}
+        cpf={form.guardianCpf}
         vinculo={form.guardianVinculo}
         telefone={form.guardianTelefone}
+        nomeError={fieldErrors.responsavelNome}
+        cpfError={fieldErrors.responsavelCpf}
+        telefoneError={fieldErrors.responsavelTelefone}
         onNomeChange={(value) => onFieldChange('guardianNome', value)}
+        onCpfChange={(value) => onFieldChange('guardianCpf', value)}
         onVinculoChange={(value) => onFieldChange('guardianVinculo', value)}
         onTelefoneChange={(value) => onFieldChange('guardianTelefone', value)}
       />
 
-      <ContactPersonFieldset
-        legend="Contato de emergência"
-        legendClassName="text-sm text-text-primary"
-        vinculoLabel="Vínculo / parentesco"
-        nomePlaceholder="Nome do contato"
-        vinculoPlaceholder="Ex.: Cônjuge, irmão"
-        telefonePlaceholder="(11) 90000-0000"
-        nome={form.emergencyNome}
-        vinculo={form.emergencyVinculo}
-        telefone={form.emergencyTelefone}
-        onNomeChange={(value) => onFieldChange('emergencyNome', value)}
-        onVinculoChange={(value) => onFieldChange('emergencyVinculo', value)}
-        onTelefoneChange={(value) => onFieldChange('emergencyTelefone', value)}
-      />
+      <fieldset className="space-y-2.5 border-t border-border-default pt-3.5">
+        <legend className="text-sm font-semibold text-text-primary">Contato de emergência</legend>
+        <div className="grid gap-2.5 sm:grid-cols-2">
+          <Input
+            label="Nome e parentesco"
+            required
+            placeholder="Ex.: Maria Silva — Mãe"
+            value={form.emergencyNomeParentesco}
+            error={fieldErrors.emergenciaNomeParentesco}
+            onChange={(event) => onFieldChange('emergencyNomeParentesco', event.target.value)}
+          />
+          <Input
+            label="Telefone do contato de emergência"
+            required
+            type="tel"
+            inputMode="numeric"
+            placeholder="(11) 90000-0000"
+            value={form.emergencyTelefone}
+            error={fieldErrors.emergenciaTelefone}
+            onChange={(event) =>
+              onFieldChange('emergencyTelefone', formatPhoneMask(event.target.value))
+            }
+            className="tabular-nums"
+          />
+        </div>
+      </fieldset>
     </div>
   );
 }
@@ -280,6 +314,9 @@ export function DemandAvailabilityStep({
   fieldErrors,
   onFieldChange,
 }: WizardStepProps & { canAssignPriority: boolean }) {
+  const idadeCalculada = calculateAgeFromBirthDate(form.dataNascimento);
+  const isMinor = idadeCalculada !== null && idadeCalculada <= 15;
+
   return (
     <div className="space-y-4">
       <Textarea
@@ -320,8 +357,18 @@ export function DemandAvailabilityStep({
       <div className="grid gap-3 sm:grid-cols-2">
         <Select
           label="Modalidade preferencial"
-          options={MODALITY_OPTIONS}
-          value={form.modalidade}
+          options={
+            isMinor
+              ? MODALITY_OPTIONS.filter((opt) => opt.value === 'Presencial')
+              : MODALITY_OPTIONS
+          }
+          value={isMinor ? 'Presencial' : form.modalidade}
+          error={fieldErrors.modalidade}
+          helperText={
+            isMinor
+              ? 'Atendimento exclusivamente presencial para menores de até 15 anos (RN-13).'
+              : undefined
+          }
           onChange={(event) => onFieldChange('modalidade', event.target.value as PatientModality)}
         />
         <Select

@@ -99,6 +99,8 @@ export function MatchPsychologistDrawer({
     return null;
   }
 
+  const isMinor = patient.idade <= 15;
+
   const hasConflict = Boolean(
     selectedPsych?.horariosOcupados.some(
       (slot) => slot.dia === selectedDay && slot.hora === selectedHour,
@@ -113,8 +115,12 @@ export function MatchPsychologistDrawer({
       ),
   );
 
+  const minorOnlineBlocked = Boolean(
+    isMinor && selectedPsych && !selectedPsych.modalidades.includes('Presencial'),
+  );
+
   const modalityMismatch = Boolean(
-    selectedPsych && !selectedPsych.modalidades.includes(patient.modalidade),
+    !minorOnlineBlocked && selectedPsych && !selectedPsych.modalidades.includes(patient.modalidade),
   );
 
   function handleSelectPsychologist(psych: AvailablePsychologist) {
@@ -150,6 +156,13 @@ export function MatchPsychologistDrawer({
 
     if (selectedPsych.ocupadas >= selectedPsych.limite) {
       setValidationError('O profissional selecionado já atingiu o limite de vagas simultâneas.');
+      return;
+    }
+
+    if (minorOnlineBlocked) {
+      setValidationError(
+        'Pacientes com até 15 anos só podem ser vinculados a psicólogos que atendam presencialmente (RN-13).',
+      );
       return;
     }
 
@@ -196,7 +209,7 @@ export function MatchPsychologistDrawer({
               <CalendarDots size={16} className="text-brand-blue-interactive" aria-hidden="true" />
               Preferências de horário e atendimento
             </span>
-            <PriorityBadge priority={patient.prioridade} />
+            <PriorityBadge priority={patient.prioridade} urgenciaAguda={patient.urgenciaAguda} />
           </div>
 
           <dl className="grid gap-2.5 sm:grid-cols-2">
@@ -237,6 +250,13 @@ export function MatchPsychologistDrawer({
                 </Badge>
               ))}
             </div>
+          )}
+
+          {isMinor && (
+            <Alert variant="warning" title="Atendimento presencial obrigatório (RN-13)">
+              Este paciente possui {patient.idade} anos (menor de até 15 anos). O vínculo exige um
+              psicólogo voluntário com disponibilidade na modalidade <strong>Presencial</strong>.
+            </Alert>
           )}
 
           {patient.limitacao && patient.limitacao.toLowerCase() !== 'nenhuma' && (
@@ -299,15 +319,18 @@ export function MatchPsychologistDrawer({
             {filteredPsychologists.map((psych) => {
               const isSelected = psych.id === selectedPsychId;
               const compatible = isVolunteerCompatible(psych, patient);
+              const blockedByMinorRule = isMinor && !psych.modalidades.includes('Presencial');
               return (
                 <label
                   key={psych.id}
                   className={cn(
                     'flex cursor-pointer flex-col gap-1.5 rounded-[var(--radius-control)] border p-3 transition-colors duration-[150ms]',
                     'focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus-ring',
-                    isSelected
-                      ? 'border-brand-blue-interactive bg-brand-blue-soft/60'
-                      : 'border-border-strong bg-surface-primary hover:bg-surface-tertiary',
+                    blockedByMinorRule
+                      ? 'border-danger-border bg-surface-secondary opacity-70'
+                      : isSelected
+                        ? 'border-brand-blue-interactive bg-brand-blue-soft/60'
+                        : 'border-border-strong bg-surface-primary hover:bg-surface-tertiary',
                   )}
                 >
                   <input
@@ -321,7 +344,11 @@ export function MatchPsychologistDrawer({
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-sm font-semibold text-text-primary">{psych.nome}</span>
                     <div className="flex items-center gap-1.5">
-                      {compatible && <Badge variant="success">Horário compatível</Badge>}
+                      {blockedByMinorRule ? (
+                        <Badge variant="danger">Somente Online (RN-13)</Badge>
+                      ) : (
+                        compatible && <Badge variant="success">Horário compatível</Badge>
+                      )}
                       <Badge variant="neutral" className="tabular-nums">
                         {psych.ocupadas}/{psych.limite} vagas
                       </Badge>
@@ -404,6 +431,13 @@ export function MatchPsychologistDrawer({
               }}
             />
           </div>
+
+          {minorOnlineBlocked && (
+            <Alert variant="danger" title="Vínculo bloqueado — Menor de até 15 anos (RN-13)">
+              O profissional selecionado atende apenas na modalidade <strong>Online</strong>.
+              Selecione um psicólogo voluntário que atenda presencialmente para concluir o vínculo.
+            </Alert>
+          )}
 
           {modalityMismatch && (
             <Alert variant="warning" title="Divergência de modalidade">

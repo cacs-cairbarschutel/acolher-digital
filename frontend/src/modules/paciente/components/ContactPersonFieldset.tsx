@@ -1,15 +1,22 @@
 import { Input } from '../../../shared/components/ui/Input';
 import { cn } from '../../../shared/utils/cn';
-import { formatPhoneMask } from '../../../shared/utils/document';
+import { formatCpfMask, formatPhoneMask } from '../../../shared/utils/document';
 
 export interface ContactPersonFieldsetProps {
   legend: string;
   nome: string;
   vinculo: string;
   telefone: string;
+  cpf?: string;
+  showCpf?: boolean;
+  required?: boolean;
+  nomeError?: string;
+  cpfError?: string;
+  telefoneError?: string;
   onNomeChange: (value: string) => void;
   onVinculoChange: (value: string) => void;
   onTelefoneChange: (value: string) => void;
+  onCpfChange?: (value: string) => void;
   vinculoLabel?: string;
   nomePlaceholder?: string;
   vinculoPlaceholder?: string;
@@ -25,9 +32,16 @@ export function ContactPersonFieldset({
   nome,
   vinculo,
   telefone,
+  cpf = '',
+  showCpf = false,
+  required = false,
+  nomeError,
+  cpfError,
+  telefoneError,
   onNomeChange,
   onVinculoChange,
   onTelefoneChange,
+  onCpfChange,
   vinculoLabel = 'Vínculo',
   nomePlaceholder,
   vinculoPlaceholder,
@@ -39,13 +53,27 @@ export function ContactPersonFieldset({
       <legend className={cn('text-xs font-semibold text-text-secondary', legendClassName)}>
         {legend}
       </legend>
-      <div className="grid gap-2.5 sm:grid-cols-3">
+      <div className={cn('grid gap-2.5', showCpf ? 'sm:grid-cols-2' : 'sm:grid-cols-3')}>
         <Input
           label="Nome"
+          required={required}
           placeholder={nomePlaceholder}
           value={nome}
+          error={nomeError}
           onChange={(event) => onNomeChange(event.target.value)}
         />
+        {showCpf && onCpfChange && (
+          <Input
+            label="CPF do responsável"
+            required={required}
+            inputMode="numeric"
+            placeholder="000.000.000-00"
+            value={cpf}
+            error={cpfError}
+            onChange={(event) => onCpfChange(formatCpfMask(event.target.value))}
+            className="tabular-nums"
+          />
+        )}
         <Input
           label={vinculoLabel}
           placeholder={vinculoPlaceholder}
@@ -54,9 +82,11 @@ export function ContactPersonFieldset({
         />
         <Input
           label="Telefone"
+          required={required}
           inputMode="numeric"
           placeholder={telefonePlaceholder}
           value={telefone}
+          error={telefoneError}
           onChange={(event) => onTelefoneChange(formatPhoneMask(event.target.value))}
           className="tabular-nums"
         />

@@ -9,6 +9,7 @@ import type {
   PatientRegistrationData,
   PatientRegistrationUpdate,
 } from '../types/paciente';
+import { extrairContatoEmergencia } from '../utils/contatoEmergencia';
 import { PatientRegistrationEditForm } from './PatientRegistrationEditForm';
 
 export interface PatientRegistrationDetailsProps {
@@ -31,6 +32,25 @@ function renderContactValue(contact: ContactPerson | null | undefined, emptyFall
       </p>
       <p className="text-xs font-normal text-text-secondary tabular-nums">
         {contact.telefone || 'Sem telefone'}
+        {contact.cpf ? ` • CPF ${contact.cpf}` : ''}
+      </p>
+    </div>
+  );
+}
+
+function renderEmergencyContactValue(
+  contact: ContactPerson | string | null | undefined,
+  emptyFallback: string,
+) {
+  const { nomeParentesco, telefone } = extrairContatoEmergencia(contact);
+  if (!nomeParentesco && !telefone) {
+    return emptyFallback;
+  }
+  return (
+    <div className="space-y-0.5">
+      <p>{nomeParentesco || 'Sem identificação'}</p>
+      <p className="text-xs font-normal text-text-secondary tabular-nums">
+        {telefone || 'Sem telefone'}
       </p>
     </div>
   );
@@ -146,7 +166,7 @@ export function PatientRegistrationDetails({
           />
           <DetailField
             label="Contato de emergência"
-            value={renderContactValue(patient.contatoEmergencia, 'Não informado')}
+            value={renderEmergencyContactValue(patient.contatoEmergencia, 'Não informado')}
           />
         </dl>
       </section>

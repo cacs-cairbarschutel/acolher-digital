@@ -1,20 +1,51 @@
-import { CheckCircle, Clock, FileText, Warning } from '@phosphor-icons/react';
+import {
+  ArrowDown,
+  ArrowUp,
+  CheckCircle,
+  Clock,
+  Equals,
+  Warning,
+  WarningOctagon,
+} from '@phosphor-icons/react';
+import type { ReactNode } from 'react';
 import { Badge, type BadgeVariant } from '../../../shared/components/ui/Badge';
-import type {
-  QueueDocumentationState,
-  QueueDocumentStatus,
-  TriagePriority,
-} from '../types/triagem';
+import type { QueueDocumentationState, TriagePriority } from '../types/triagem';
 
-const PRIORITY_VARIANT: Record<TriagePriority, BadgeVariant> = {
-  'Muito Alta': 'danger',
-  Alta: 'warning',
-  Média: 'info',
-  Baixa: 'neutral',
+const PRIORITY_META: Record<TriagePriority, { variant: BadgeVariant; icon: ReactNode }> = {
+  Alta: {
+    variant: 'warning',
+    icon: <ArrowUp size={13} weight="bold" />,
+  },
+  Média: {
+    variant: 'info',
+    icon: <Equals size={13} weight="bold" />,
+  },
+  Baixa: {
+    variant: 'neutral',
+    icon: <ArrowDown size={13} weight="bold" />,
+  },
 };
 
-export function PriorityBadge({ priority }: { priority: TriagePriority }) {
-  return <Badge variant={PRIORITY_VARIANT[priority]}>{priority}</Badge>;
+export function PriorityBadge({
+  priority,
+  urgenciaAguda = false,
+}: {
+  priority: TriagePriority;
+  urgenciaAguda?: boolean;
+}) {
+  const meta = PRIORITY_META[priority];
+  return (
+    <span className="inline-flex flex-wrap items-center gap-1.5">
+      <Badge variant={meta.variant} icon={meta.icon}>
+        {priority}
+      </Badge>
+      {urgenciaAguda && (
+        <Badge variant="danger" icon={<WarningOctagon size={13} weight="fill" />}>
+          Urgência
+        </Badge>
+      )}
+    </span>
+  );
 }
 
 /**
@@ -32,28 +63,6 @@ export function DocumentationStateBadge({ state }: { state: QueueDocumentationSt
     return (
       <Badge variant="info" icon={<Clock size={14} weight="fill" />}>
         Em análise
-      </Badge>
-    );
-  }
-  return (
-    <Badge variant="warning" icon={<Warning size={14} weight="fill" />}>
-      Pendente
-    </Badge>
-  );
-}
-
-export function DocumentItemStatusBadge({ status }: { status: QueueDocumentStatus }) {
-  if (status === 'Aprovado') {
-    return (
-      <Badge variant="success" icon={<CheckCircle size={14} weight="fill" />}>
-        Aprovado
-      </Badge>
-    );
-  }
-  if (status === 'Anexado' || status === 'Assinado') {
-    return (
-      <Badge variant="info" icon={<FileText size={14} />}>
-        {status}
       </Badge>
     );
   }

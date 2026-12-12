@@ -29,12 +29,20 @@ export interface TriagemInspectionDrawerProps {
   initialTab?: TriagemDrawerTab;
   hasClinicalAccess: boolean;
   canEditClinicalTriage: boolean;
+  canManageDocuments?: boolean;
+  downloadingDocumentId?: string | null;
   onClose: () => void;
-  onSaveTriage: (queueId: string, priority: TriagePriority, notes: string) => void;
+  onSaveTriage: (
+    queueId: string,
+    priority: TriagePriority,
+    notes: string,
+    urgenciaAguda: boolean,
+  ) => void;
   onSaveRegistration: (queueId: string, updates: PatientRegistrationUpdate) => void;
   onApproveDocument: (queueId: string, docId: string) => void;
   onRevokeDocumentApproval: (queueId: string, docId: string) => void;
   onUploadDocument: (queueId: string, payload: DocumentUploadPayload) => void;
+  onDownloadDocument: (docId: string, fileName: string) => Promise<void> | void;
   onRemoveCustomDocument: (queueId: string, docId: string) => void;
   onNotifyDownload?: (title: string, message: string) => void;
 }
@@ -47,17 +55,21 @@ export function TriagemInspectionDrawer({
   initialTab = 'triagem',
   hasClinicalAccess,
   canEditClinicalTriage,
+  canManageDocuments = true,
+  downloadingDocumentId = null,
   onClose,
   onSaveTriage,
   onSaveRegistration,
   onApproveDocument,
   onRevokeDocumentApproval,
   onUploadDocument,
+  onDownloadDocument,
   onRemoveCustomDocument,
   onNotifyDownload,
 }: TriagemInspectionDrawerProps) {
   const [activeTab, setActiveTab] = useState<string>(initialTab);
   const [priority, setPriority] = useState<TriagePriority>('Média');
+  const [urgenciaAguda, setUrgenciaAguda] = useState(false);
   const [notes, setNotes] = useState('');
   const [notesError, setNotesError] = useState<string | undefined>(undefined);
   const [confirmDiscardOpen, setConfirmDiscardOpen] = useState(false);
@@ -68,6 +80,7 @@ export function TriagemInspectionDrawer({
     if (!patient) return;
     setActiveTab(hasClinicalAccess ? initialTab : initialTab === 'triagem' ? 'dados' : initialTab);
     setPriority(patient.prioridade);
+    setUrgenciaAguda(Boolean(patient.urgenciaAguda));
     setNotes(patient.parecerTriagem);
     setNotesError(undefined);
     setConfirmDiscardOpen(false);
@@ -81,7 +94,9 @@ export function TriagemInspectionDrawer({
   const isTriageDirty =
     canEditClinicalTriage &&
     hasClinicalAccess &&
-    (priority !== patient.prioridade || notes.trim() !== patient.parecerTriagem.trim());
+    (priority !== patient.prioridade ||
+      urgenciaAguda !== Boolean(patient.urgenciaAguda) ||
+      notes.trim() !== patient.parecerTriagem.trim());
 
   const isDirty = isTriageDirty || isEditingRegistration;
   const waitText = formatWaitLabel(getDaysWaiting(patient.dataInscricao));
@@ -108,7 +123,7 @@ export function TriagemInspectionDrawer({
 
     setNotesError(undefined);
     setConfirmDiscardOpen(false);
-    onSaveTriage(patient.id, priority, trimmed);
+    onSaveTriage(patient.id, priority, trimmed, urgenciaAguda);
     onClose();
   }
 
@@ -153,7 +168,7 @@ export function TriagemInspectionDrawer({
             {patient.desfecho ? (
               <Badge variant="neutral">Desfecho registrado</Badge>
             ) : (
-              <PriorityBadge priority={priority} />
+              <PriorityBadge priority={priority} urgenciaAguda={urgenciaAguda} />
             )}
           </div>
         </div>
@@ -228,9 +243,13 @@ export function TriagemInspectionDrawer({
             content: (
               <TriagemDocumentsTab
                 patient={patient}
+                podeEnviarDocumentos={canManageDocuments && !patient.desfecho}
+                podeValidarDocumentos={canManageDocuments && !patient.desfecho}
+                baixandoDocumentoId={downloadingDocumentId}
                 onApproveDocument={onApproveDocument}
                 onRevokeDocumentApproval={onRevokeDocumentApproval}
                 onUploadDocument={onUploadDocument}
+                onDownloadDocument={onDownloadDocument}
                 onRemoveCustomDocument={onRemoveCustomDocument}
               />
             ),
@@ -245,9 +264,11 @@ export function TriagemInspectionDrawer({
                 hasClinicalAccess={hasClinicalAccess}
                 canEditClinicalTriage={canEditClinicalTriage}
                 priority={priority}
+                urgenciaAguda={urgenciaAguda}
                 notes={notes}
                 notesError={notesError}
                 onPriorityChange={setPriority}
+                onUrgenciaAgudaChange={setUrgenciaAguda}
                 onNotesChange={(next) => {
                   setNotes(next);
                   if (notesError) setNotesError(undefined);

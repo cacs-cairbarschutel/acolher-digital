@@ -36,12 +36,21 @@ describe('Matriz RBAC e sigilo clínico (CFP / LGPD)', () => {
     ).toBe(false);
   });
 
-  it('concede gestão de ciclos clínicos exclusivamente à COORDENACAO_TECNICA', () => {
+  it('concede gestão de ciclos clínicos e urgência clínica exclusivamente à COORDENACAO_TECNICA', () => {
     expect(
       roleHasPermission(ROLES.COORDENACAO_TECNICA, PERMISSIONS.PRONTUARIO_GERENCIAR_CICLOS),
     ).toBe(true);
     expect(
       roleHasPermission(ROLES.COORDENACAO_ADMINISTRATIVA, PERMISSIONS.PRONTUARIO_GERENCIAR_CICLOS),
+    ).toBe(false);
+    expect(
+      roleHasPermission(ROLES.COORDENACAO_TECNICA, PERMISSIONS.FILA_TRIAGEM_CLASSIFICAR_URGENCIA),
+    ).toBe(true);
+    expect(
+      roleHasPermission(
+        ROLES.COORDENACAO_ADMINISTRATIVA,
+        PERMISSIONS.FILA_TRIAGEM_CLASSIFICAR_URGENCIA,
+      ),
     ).toBe(false);
   });
 });

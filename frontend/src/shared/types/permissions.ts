@@ -7,6 +7,8 @@ export const PERMISSIONS = {
   // Fila de triagem
   FILA_TRIAGEM_VISUALIZAR: 'fila_triagem.visualizar',
   FILA_TRIAGEM_TRIAR_VINCULAR: 'fila_triagem.triar_vincular',
+  /** Classificação de urgência/prioridade e parecer clínico — exclusivo da Coordenação Técnica (RF-03 / RN-16) */
+  FILA_TRIAGEM_CLASSIFICAR_URGENCIA: 'fila_triagem.classificar_urgencia',
 
   // Pacientes (separação explícita entre escopo vinculado, global e apenas cadastral)
   PACIENTES_VISUALIZAR_VINCULADOS: 'pacientes.visualizar_vinculados',

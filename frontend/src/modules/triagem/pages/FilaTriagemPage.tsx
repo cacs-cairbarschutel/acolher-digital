@@ -41,7 +41,6 @@ import {
 
 const PRIORITY_FILTER_LABELS: Record<QueuePriorityFilter, string> = {
   todas: 'Todas',
-  'Muito Alta': 'Muito Alta',
   Alta: 'Alta',
   Média: 'Média',
   Baixa: 'Baixa',
@@ -68,12 +67,14 @@ const ORIGIN_FILTER_LABELS: Record<QueueOriginFilter, string> = {
  * delegando o estado e as regras do domínio ao hook `useFilaTriagem`.
  */
 export function FilaTriagemPage() {
-  const { user } = useAuth();
-  const { hasPermission } = useRBAC();
+  const { user, session } = useAuth();
+  const { hasPermission, hasClinicalAccess } = useRBAC();
 
   const canTriageAndMatch = hasPermission(PERMISSIONS.FILA_TRIAGEM_TRIAR_VINCULAR);
+  const canClassifyClinicalUrgency = hasPermission(PERMISSIONS.FILA_TRIAGEM_CLASSIFICAR_URGENCIA);
   const canRegisterPatient = hasPermission(PERMISSIONS.PACIENTES_CADASTRAR) || canTriageAndMatch;
   const actorName = user?.nome ?? 'Equipe CACS';
+  const isSimulatedDev = import.meta.env.DEV && Boolean(session?.isSimulated);
 
   const {
     isLoading,
@@ -91,12 +92,14 @@ export function FilaTriagemPage() {
     approveDocument,
     revokeDocumentApproval,
     uploadDocument,
+    downloadDocument,
+    downloadingDocumentId,
     removeCustomDocument,
     confirmMatch,
     confirmDismiss,
     reactivateDismissed,
     createPatient,
-  } = useFilaTriagem(actorName);
+  } = useFilaTriagem(actorName, isSimulatedDev);
 
   // Filtros combináveis, ordenação e paginação
   const [searchQuery, setSearchQuery] = useState('');
@@ -344,7 +347,6 @@ export function FilaTriagemPage() {
               }}
               options={[
                 { value: 'todas', label: 'Prioridade: Todas' },
-                { value: 'Muito Alta', label: 'Muito Alta' },
                 { value: 'Alta', label: 'Alta' },
                 { value: 'Média', label: 'Média' },
                 { value: 'Baixa', label: 'Baixa' },
@@ -494,14 +496,17 @@ export function FilaTriagemPage() {
       <TriagemInspectionDrawer
         patient={inspectPatient}
         initialTab={inspectTarget?.tab}
-        hasClinicalAccess={canTriageAndMatch}
-        canEditClinicalTriage={canTriageAndMatch}
+        hasClinicalAccess={hasClinicalAccess}
+        canEditClinicalTriage={canClassifyClinicalUrgency}
+        canManageDocuments={canTriageAndMatch}
+        downloadingDocumentId={downloadingDocumentId}
         onClose={() => setInspectTarget(null)}
         onSaveTriage={saveTriage}
         onSaveRegistration={saveRegistration}
         onApproveDocument={approveDocument}
         onRevokeDocumentApproval={revokeDocumentApproval}
         onUploadDocument={uploadDocument}
+        onDownloadDocument={downloadDocument}
         onRemoveCustomDocument={removeCustomDocument}
         onNotifyDownload={(title, message) =>
           setFeedback({ variant: 'info', title, message })
@@ -524,7 +529,7 @@ export function FilaTriagemPage() {
       <NewQueuePatientDrawer
         open={newPatientOpen}
         nextProntuario={nextProntuario}
-        canAssignPriority={canTriageAndMatch}
+        canAssignPriority={canClassifyClinicalUrgency}
         onClose={() => setNewPatientOpen(false)}
         onCreatePatient={(input) => {
           createPatient(input);

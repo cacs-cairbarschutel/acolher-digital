@@ -1,4 +1,4 @@
-import type { HTMLAttributes, ReactNode } from 'react';
+import type { HTMLAttributes } from 'react';
 import { cn } from '../../utils/cn';
 
 export interface CardProps extends HTMLAttributes<HTMLDivElement> {
@@ -81,25 +81,6 @@ export function CardContent({
 }: HTMLAttributes<HTMLDivElement>) {
   return (
     <div className={cn('mt-4', className)} {...rest}>
-      {children}
-    </div>
-  );
-}
-
-export function CardFooter({
-  className,
-  children,
-}: {
-  className?: string;
-  children: ReactNode;
-}) {
-  return (
-    <div
-      className={cn(
-        'mt-5 flex flex-wrap items-center justify-end gap-2 border-t border-border-default pt-4',
-        className,
-      )}
-    >
       {children}
     </div>
   );

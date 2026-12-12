@@ -17,6 +17,12 @@ import type { Permission } from '../types/permissions';
 
 const DEV_ROLE_STORAGE_KEY = 'acolher_dev_role';
 
+export interface DadosSessaoJwt {
+  accessToken: string;
+  usuario: Session['user'];
+  perfil: Role;
+}
+
 export interface AuthContextValue extends AuthState {
   permissions: readonly Permission[];
   hasPermission: (permission: Permission) => boolean;
@@ -26,6 +32,8 @@ export interface AuthContextValue extends AuthState {
   switchDevRole: (role: Role) => void;
   /** Armazena access token JWT exclusivamente em memória (nunca em localStorage). */
   setAccessToken: (token: string | null) => void;
+  /** Inicia sessão autenticada com JWT em memória (sem persistir credenciais em storage). */
+  iniciarSessaoJwt: (dados: DadosSessaoJwt) => void;
   logout: () => void;
 }
 
@@ -115,6 +123,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [persistDevRole],
   );
 
+  const iniciarSessaoJwt = useCallback(
+    (dados: DadosSessaoJwt) => {
+      accessTokenRef.current = dados.accessToken;
+      persistDevRole(null);
+      setSession({
+        user: dados.usuario,
+        role: dados.perfil,
+        isSimulated: false,
+        startedAt: new Date().toISOString(),
+      });
+    },
+    [persistDevRole],
+  );
+
   const logout = useCallback(() => {
     accessTokenRef.current = null;
     resetApiClientState();
@@ -166,6 +188,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       loginAsDevRole,
       switchDevRole,
       setAccessToken,
+      iniciarSessaoJwt,
       logout,
     }),
     [
@@ -178,6 +201,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       loginAsDevRole,
       switchDevRole,
       setAccessToken,
+      iniciarSessaoJwt,
       logout,
     ],
   );

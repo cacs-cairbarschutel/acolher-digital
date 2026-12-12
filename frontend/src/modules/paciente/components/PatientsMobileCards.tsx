@@ -9,11 +9,12 @@ export interface PatientsMobileCardsProps {
   isPsychologistScope: boolean;
   hasClinicalAccess: boolean;
   canReassign: boolean;
+  canManageOutcomes: boolean;
   onOpenRecord: (patientId: string) => void;
   onReassign: (patientId: string) => void;
   onOpenOutcome: (patientId: string) => void;
   onReactivate: (patientId: string) => void;
-  onRequestDelete: (patientId: string) => void;
+  onRequestArchive: (patientId: string) => void;
 }
 
 /**
@@ -24,11 +25,12 @@ export function PatientsMobileCards({
   isPsychologistScope,
   hasClinicalAccess,
   canReassign,
+  canManageOutcomes,
   onOpenRecord,
   onReassign,
   onOpenOutcome,
   onReactivate,
-  onRequestDelete,
+  onRequestArchive,
 }: PatientsMobileCardsProps) {
   return (
     <div className="divide-y divide-border-default md:hidden">
@@ -106,12 +108,13 @@ export function PatientsMobileCards({
                 patient={patient}
                 hasClinicalAccess={hasClinicalAccess}
                 canReassign={canReassign}
+                canManageOutcomes={canManageOutcomes}
                 layout="mobile"
                 onOpenRecord={onOpenRecord}
                 onReassign={onReassign}
                 onOpenOutcome={onOpenOutcome}
                 onReactivate={onReactivate}
-                onRequestDelete={onRequestDelete}
+                onRequestArchive={onRequestArchive}
               />
             </div>
           </article>

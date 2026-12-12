@@ -3,8 +3,13 @@ import { useEffect, useState } from 'react';
 import { Alert } from '../../../shared/components/ui/Alert';
 import { Button } from '../../../shared/components/ui/Button';
 import { Drawer } from '../../../shared/components/ui/Drawer';
-import { cn } from '../../../shared/utils/cn';
-import { validatePatientIdentification, validatePatientSocioeconomic } from '../../paciente';
+import { IndicadorEtapas } from '../../../shared/components/ui/IndicadorEtapas';
+import { calculateAgeFromBirthDate } from '../../../shared/utils/date';
+import {
+  converterContatoEmergenciaParaPessoa,
+  validatePatientIdentification,
+  validatePatientSocioeconomic,
+} from '../../paciente';
 import type { NewQueuePatientInput } from '../types/triagem';
 import { validatePatientDemand } from '../utils/triagemValidation';
 import {
@@ -24,9 +29,9 @@ export interface NewQueuePatientDrawerProps {
 }
 
 const STEPS = [
-  { number: 1, title: 'Identificação', subtitle: 'Dados e contato' },
-  { number: 2, title: 'Socioeconômico', subtitle: 'Benefícios e acesso' },
-  { number: 3, title: 'Disponibilidade', subtitle: 'Demanda e horários' },
+  { numero: 1 as const, titulo: 'Identificação', subtitulo: 'Dados e contato' },
+  { numero: 2 as const, titulo: 'Socioeconômico', subtitulo: 'Benefícios e acesso' },
+  { numero: 3 as const, titulo: 'Disponibilidade', subtitulo: 'Demanda e horários' },
 ] as const;
 
 function createEmptyWizardState(): NewQueueWizardFormState {
@@ -44,10 +49,10 @@ function createEmptyWizardState(): NewQueueWizardFormState {
     email: '',
     endereco: '',
     guardianNome: '',
+    guardianCpf: '',
     guardianVinculo: '',
     guardianTelefone: '',
-    emergencyNome: '',
-    emergencyVinculo: '',
+    emergencyNomeParentesco: '',
     emergencyTelefone: '',
     limitacao: '',
     participaProgramaSocial: 'Não',
@@ -88,9 +93,29 @@ export function NewQueuePatientDrawer({
     field: K,
     value: NewQueueWizardFormState[K],
   ) {
-    setForm((prev) => ({ ...prev, [field]: value }));
+    setForm((prev) => {
+      const next = { ...prev, [field]: value };
+      if (field === 'dataNascimento' && typeof value === 'string') {
+        const nextAge = calculateAgeFromBirthDate(value);
+        if (nextAge !== null && nextAge <= 15 && prev.modalidade !== 'Presencial') {
+          next.modalidade = 'Presencial';
+        }
+      }
+      return next;
+    });
     if (field in fieldErrors) {
       setFieldErrors((prev) => ({ ...prev, [field]: undefined }));
+    }
+    if (field === 'guardianNome') {
+      setFieldErrors((prev) => ({ ...prev, responsavelNome: undefined }));
+    } else if (field === 'guardianCpf') {
+      setFieldErrors((prev) => ({ ...prev, responsavelCpf: undefined }));
+    } else if (field === 'guardianTelefone') {
+      setFieldErrors((prev) => ({ ...prev, responsavelTelefone: undefined }));
+    } else if (field === 'emergencyNomeParentesco') {
+      setFieldErrors((prev) => ({ ...prev, emergenciaNomeParentesco: undefined }));
+    } else if (field === 'emergencyTelefone') {
+      setFieldErrors((prev) => ({ ...prev, emergenciaTelefone: undefined }));
     }
   }
 
@@ -99,7 +124,18 @@ export function NewQueuePatientDrawer({
       nome: form.nome,
       cpf: form.cpf,
       dataNascimento: form.dataNascimento,
+      sexo: form.sexo,
       telefone: form.telefone,
+      email: form.email,
+      contatoEmergencia: {
+        nomeParentesco: form.emergencyNomeParentesco,
+        telefone: form.emergencyTelefone,
+      },
+      responsavelLegal: {
+        nome: form.guardianNome,
+        cpf: form.guardianCpf,
+        telefone: form.guardianTelefone,
+      },
     });
     setFieldErrors(result.fieldErrors);
     return result.error === null;
@@ -120,8 +156,18 @@ export function NewQueuePatientDrawer({
       maioresQueixas: form.maioresQueixas,
       disponibilidades: form.disponibilidades,
     });
-    setFieldErrors(result.fieldErrors);
-    return result.error === null;
+    const idade = calculateAgeFromBirthDate(form.dataNascimento);
+    const minorModalityError =
+      idade !== null && idade <= 15 && form.modalidade !== 'Presencial'
+        ? 'Pacientes com até 15 anos devem ser atendidos exclusivamente na modalidade Presencial (RN-13).'
+        : undefined;
+
+    const mergedErrors: WizardFieldErrors = {
+      ...result.fieldErrors,
+      ...(minorModalityError ? { modalidade: minorModalityError } : {}),
+    };
+    setFieldErrors(mergedErrors);
+    return result.error === null && !minorModalityError;
   }
 
   function handleNext() {
@@ -162,18 +208,15 @@ export function NewQueuePatientDrawer({
       responsavelLegal: form.guardianNome.trim()
         ? {
             nome: form.guardianNome.trim(),
+            cpf: form.guardianCpf.trim() || undefined,
             vinculo: form.guardianVinculo.trim(),
             telefone: form.guardianTelefone.trim(),
           }
         : null,
-      contatoEmergencia:
-        form.emergencyNome.trim() || form.emergencyTelefone.trim()
-          ? {
-              nome: form.emergencyNome.trim(),
-              vinculo: form.emergencyVinculo.trim(),
-              telefone: form.emergencyTelefone.trim(),
-            }
-          : null,
+      contatoEmergencia: converterContatoEmergenciaParaPessoa(
+        form.emergencyNomeParentesco,
+        form.emergencyTelefone,
+      ),
       limitacao: form.limitacao.trim() || 'Nenhuma',
       participaProgramaSocial: form.participaProgramaSocial,
       qualProgramaSocial:
@@ -236,43 +279,15 @@ export function NewQueuePatientDrawer({
       }
     >
       <div className="space-y-5">
-        <ol className="grid grid-cols-3 gap-2" aria-label="Etapas do cadastro">
-          {STEPS.map((item) => {
-            const isCurrent = item.number === step;
-            const isCompleted = item.number < step;
-            return (
-              <li
-                key={item.number}
-                aria-current={isCurrent ? 'step' : undefined}
-                className={cn(
-                  'flex items-center gap-2 rounded-[var(--radius-control)] border px-2.5 py-2 text-left',
-                  isCurrent
-                    ? 'border-brand-blue-interactive bg-brand-blue-soft/60'
-                    : 'border-border-default bg-surface-secondary',
-                )}
-              >
-                <span
-                  className={cn(
-                    'flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold tabular-nums',
-                    isCurrent || isCompleted
-                      ? 'bg-brand-blue-interactive text-text-on-brand'
-                      : 'bg-surface-tertiary text-text-muted',
-                  )}
-                >
-                  {item.number}
-                </span>
-                <span className="min-w-0">
-                  <span className="block truncate text-xs font-semibold text-text-primary">
-                    {item.title}
-                  </span>
-                  <span className="hidden truncate text-[11px] text-text-muted sm:block">
-                    {item.subtitle}
-                  </span>
-                </span>
-              </li>
-            );
-          })}
-        </ol>
+        <IndicadorEtapas
+          etapas={STEPS}
+          etapaAtual={step}
+          ariaLabel="Etapas do cadastro"
+          aoSelecionarEtapaAnterior={(etapaDestino) => {
+            setFieldErrors({});
+            setStep(etapaDestino);
+          }}
+        />
 
         {hasStepErrors && (
           <Alert variant="danger">

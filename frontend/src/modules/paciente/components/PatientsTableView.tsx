@@ -13,6 +13,7 @@ export interface PatientsTableViewProps {
   items: readonly ActivePatient[];
   hasClinicalAccess: boolean;
   canReassign: boolean;
+  canManageOutcomes: boolean;
   sortField: PatientSortField;
   sortDirection: PatientSortDirection;
   onSort: (field: PatientSortField) => void;
@@ -20,7 +21,7 @@ export interface PatientsTableViewProps {
   onReassign: (patientId: string) => void;
   onOpenOutcome: (patientId: string) => void;
   onReactivate: (patientId: string) => void;
-  onRequestDelete: (patientId: string) => void;
+  onRequestArchive: (patientId: string) => void;
 }
 
 const SORTABLE_COLUMNS: ReadonlyArray<{
@@ -68,6 +69,7 @@ export function PatientsTableView({
   items,
   hasClinicalAccess,
   canReassign,
+  canManageOutcomes,
   sortField,
   sortDirection,
   onSort,
@@ -75,7 +77,7 @@ export function PatientsTableView({
   onReassign,
   onOpenOutcome,
   onReactivate,
-  onRequestDelete,
+  onRequestArchive,
 }: PatientsTableViewProps) {
   return (
     <div className="hidden overflow-x-auto md:block">
@@ -192,12 +194,13 @@ export function PatientsTableView({
                       patient={patient}
                       hasClinicalAccess={hasClinicalAccess}
                       canReassign={canReassign}
+                      canManageOutcomes={canManageOutcomes}
                       layout="desktop"
                       onOpenRecord={onOpenRecord}
                       onReassign={onReassign}
                       onOpenOutcome={onOpenOutcome}
                       onReactivate={onReactivate}
-                      onRequestDelete={onRequestDelete}
+                      onRequestArchive={onRequestArchive}
                     />
                   </div>
                 </td>

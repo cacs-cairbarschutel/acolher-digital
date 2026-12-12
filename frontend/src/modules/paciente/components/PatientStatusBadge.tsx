@@ -1,20 +1,48 @@
-import { CheckCircle, Clock, WarningCircle, XCircle } from '@phosphor-icons/react';
+import {
+  Archive,
+  CheckCircle,
+  FlagCheckered,
+  Prohibit,
+  WarningCircle,
+  XCircle,
+} from '@phosphor-icons/react';
+import type { ReactNode } from 'react';
 import { Badge, type BadgeVariant } from '../../../shared/components/ui/Badge';
-import type {
-  PatientCareStatus,
-  PatientDocumentStatus,
-  SessionPresence,
-} from '../types/paciente';
+import type { PatientCareStatus, SessionPresence } from '../types/paciente';
 
-const STATUS_BADGE_MAP: Record<PatientCareStatus, { variant: BadgeVariant; label: string }> = {
-  Ativo: { variant: 'success', label: 'Ativo' },
-  Concluído: { variant: 'info', label: 'Concluído' },
-  Interrompido: { variant: 'danger', label: 'Interrompido' },
+const STATUS_BADGE_MAP: Record<
+  PatientCareStatus,
+  { variant: BadgeVariant; label: string; icon: ReactNode }
+> = {
+  Ativo: {
+    variant: 'success',
+    label: 'Ativo',
+    icon: <CheckCircle size={13} weight="fill" aria-hidden="true" />,
+  },
+  Concluído: {
+    variant: 'info',
+    label: 'Concluído',
+    icon: <FlagCheckered size={13} aria-hidden="true" />,
+  },
+  Interrompido: {
+    variant: 'danger',
+    label: 'Interrompido',
+    icon: <Prohibit size={13} aria-hidden="true" />,
+  },
+  Arquivado: {
+    variant: 'neutral',
+    label: 'Arquivado',
+    icon: <Archive size={13} aria-hidden="true" />,
+  },
 };
 
 export function PatientStatusBadge({ status }: { status: PatientCareStatus }) {
   const meta = STATUS_BADGE_MAP[status];
-  return <Badge variant={meta.variant}>{meta.label}</Badge>;
+  return (
+    <Badge variant={meta.variant} icon={meta.icon}>
+      {meta.label}
+    </Badge>
+  );
 }
 
 const PRESENCE_BADGE_MAP: Record<
@@ -33,33 +61,15 @@ export function SessionPresenceBadge({ presence }: { presence: SessionPresence }
       variant={meta.variant}
       icon={
         presence === 'Presente' ? (
-          <CheckCircle size={13} />
+          <CheckCircle size={13} aria-hidden="true" />
         ) : presence === 'Falta Justificada' ? (
-          <WarningCircle size={13} />
+          <WarningCircle size={13} aria-hidden="true" />
         ) : (
-          <XCircle size={13} />
+          <XCircle size={13} aria-hidden="true" />
         )
       }
     >
       {meta.label}
-    </Badge>
-  );
-}
-
-const DOC_STATUS_MAP: Record<PatientDocumentStatus, BadgeVariant> = {
-  Aprovado: 'success',
-  Anexado: 'info',
-  Assinado: 'info',
-  Pendente: 'warning',
-};
-
-export function PatientDocumentStatusBadge({ status }: { status: PatientDocumentStatus }) {
-  return (
-    <Badge
-      variant={DOC_STATUS_MAP[status]}
-      icon={status === 'Aprovado' ? <CheckCircle size={13} /> : <Clock size={13} />}
-    >
-      {status}
     </Badge>
   );
 }

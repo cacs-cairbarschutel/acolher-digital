@@ -18,7 +18,7 @@ import { SectionHeading } from '../../../shared/components/ui/SectionHeading';
 import { Select } from '../../../shared/components/ui/Select';
 import { Textarea } from '../../../shared/components/ui/Textarea';
 import type { AvailabilitySlot } from '../../../shared/types/schedule';
-import { formatBirthDateMask } from '../../../shared/utils/date';
+import { calculateAgeFromBirthDate, formatBirthDateMask } from '../../../shared/utils/date';
 import { formatCpfMask, formatPhoneMask } from '../../../shared/utils/document';
 import type {
   PatientModality,
@@ -26,6 +26,10 @@ import type {
   PatientRegistrationUpdate,
   SocialProgramAnswer,
 } from '../types/paciente';
+import {
+  converterContatoEmergenciaParaPessoa,
+  extrairContatoEmergencia,
+} from '../utils/contatoEmergencia';
 import {
   validatePatientIdentification,
   validatePatientSocioeconomic,
@@ -54,10 +58,10 @@ interface EditFormState {
   email: string;
   endereco: string;
   guardianNome: string;
+  guardianCpf: string;
   guardianVinculo: string;
   guardianTelefone: string;
-  emergencyNome: string;
-  emergencyVinculo: string;
+  emergencyNomeParentesco: string;
   emergencyTelefone: string;
   origem: string;
   limitacao: string;
@@ -75,6 +79,8 @@ interface EditFormState {
 }
 
 function createInitialFormState(patient: PatientRegistrationData): EditFormState {
+  const contatoEmergencia = extrairContatoEmergencia(patient.contatoEmergencia);
+
   return {
     nome: patient.nome,
     cpf: patient.cpf,
@@ -89,11 +95,11 @@ function createInitialFormState(patient: PatientRegistrationData): EditFormState
     email: patient.email ?? '',
     endereco: patient.endereco ?? '',
     guardianNome: patient.responsavelLegal?.nome ?? '',
+    guardianCpf: patient.responsavelLegal?.cpf ?? '',
     guardianVinculo: patient.responsavelLegal?.vinculo ?? '',
     guardianTelefone: patient.responsavelLegal?.telefone ?? '',
-    emergencyNome: patient.contatoEmergencia?.nome ?? '',
-    emergencyVinculo: patient.contatoEmergencia?.vinculo ?? '',
-    emergencyTelefone: patient.contatoEmergencia?.telefone ?? '',
+    emergencyNomeParentesco: contatoEmergencia.nomeParentesco,
+    emergencyTelefone: contatoEmergencia.telefone,
     origem: patient.origem,
     limitacao: patient.limitacao ?? '',
     participaProgramaSocial: patient.participaProgramaSocial,
@@ -123,10 +129,33 @@ export function PatientRegistrationEditForm({
   const [form, setForm] = useState<EditFormState>(() => createInitialFormState(patient));
   const [fieldErrors, setFieldErrors] = useState<PatientFieldErrors>({});
 
+  const idadeCalculada = calculateAgeFromBirthDate(form.dataNascimento);
+  const isMinor = idadeCalculada !== null && idadeCalculada <= 15;
+
   function updateField<K extends keyof EditFormState>(field: K, value: EditFormState[K]) {
-    setForm((prev) => ({ ...prev, [field]: value }));
+    setForm((prev) => {
+      const next = { ...prev, [field]: value };
+      if (field === 'dataNascimento' && typeof value === 'string') {
+        const nextAge = calculateAgeFromBirthDate(value);
+        if (nextAge !== null && nextAge <= 15 && prev.modalidade !== 'Presencial') {
+          next.modalidade = 'Presencial';
+        }
+      }
+      return next;
+    });
     if (field in fieldErrors) {
       setFieldErrors((prev) => ({ ...prev, [field]: undefined }));
+    }
+    if (field === 'guardianNome') {
+      setFieldErrors((prev) => ({ ...prev, responsavelNome: undefined }));
+    } else if (field === 'guardianCpf') {
+      setFieldErrors((prev) => ({ ...prev, responsavelCpf: undefined }));
+    } else if (field === 'guardianTelefone') {
+      setFieldErrors((prev) => ({ ...prev, responsavelTelefone: undefined }));
+    } else if (field === 'emergencyNomeParentesco') {
+      setFieldErrors((prev) => ({ ...prev, emergenciaNomeParentesco: undefined }));
+    } else if (field === 'emergencyTelefone') {
+      setFieldErrors((prev) => ({ ...prev, emergenciaTelefone: undefined }));
     }
   }
 
@@ -135,7 +164,19 @@ export function PatientRegistrationEditForm({
       nome: form.nome,
       cpf: form.cpf,
       dataNascimento: form.dataNascimento,
+      sexo: form.sexo,
       telefone: form.telefone,
+      email: form.email,
+      contatoEmergencia: {
+        nomeParentesco: form.emergencyNomeParentesco,
+        telefone: form.emergencyTelefone,
+      },
+      responsavelLegal: {
+        nome: form.guardianNome,
+        cpf: form.guardianCpf,
+        telefone: form.guardianTelefone,
+      },
+      modalidade: form.modalidade,
     });
     const socioCheck = validatePatientSocioeconomic({
       participaProgramaSocial: form.participaProgramaSocial,
@@ -171,18 +212,15 @@ export function PatientRegistrationEditForm({
       responsavelLegal: form.guardianNome.trim()
         ? {
             nome: form.guardianNome.trim(),
+            cpf: form.guardianCpf.trim() || undefined,
             vinculo: form.guardianVinculo.trim(),
             telefone: form.guardianTelefone.trim(),
           }
         : null,
-      contatoEmergencia:
-        form.emergencyNome.trim() || form.emergencyTelefone.trim()
-          ? {
-              nome: form.emergencyNome.trim(),
-              vinculo: form.emergencyVinculo.trim(),
-              telefone: form.emergencyTelefone.trim(),
-            }
-          : null,
+      contatoEmergencia: converterContatoEmergenciaParaPessoa(
+        form.emergencyNomeParentesco,
+        form.emergencyTelefone,
+      ),
       origem: form.origem,
       limitacao: form.limitacao.trim() || 'Nenhuma',
       participaProgramaSocial: form.participaProgramaSocial,
@@ -271,9 +309,11 @@ export function PatientRegistrationEditForm({
           />
           <Select
             label="Sexo"
+            required
             placeholder="Selecione..."
             options={SEXO_OPTIONS}
             value={form.sexo}
+            error={fieldErrors.sexo}
             onChange={(event) => updateField('sexo', event.target.value)}
           />
           <Select
@@ -314,7 +354,11 @@ export function PatientRegistrationEditForm({
           <Input
             label="E-mail"
             type="email"
+            required
+            placeholder="nome@dominio.com.br"
+            helperText="Utilizado para notificações de agendamento e envio de documentos para assinatura."
             value={form.email}
+            error={fieldErrors.email}
             onChange={(event) => updateField('email', event.target.value)}
           />
           <Input
@@ -325,25 +369,58 @@ export function PatientRegistrationEditForm({
           />
         </div>
 
+        {isMinor && (
+          <Alert variant="warning" title="Menor de até 15 anos — Regras obrigatórias (RN-06 / RN-13)">
+            Informe nome, CPF e telefone válidos do responsável legal. A modalidade de atendimento
+            fica restrita a <strong>Presencial</strong>.
+          </Alert>
+        )}
+
         <ContactPersonFieldset
-          legend="Responsável legal (se houver)"
+          legend={isMinor ? 'Responsável legal (obrigatório até 15 anos)' : 'Responsável legal (se houver)'}
+          showCpf
+          required={isMinor}
           nome={form.guardianNome}
+          cpf={form.guardianCpf}
           vinculo={form.guardianVinculo}
           telefone={form.guardianTelefone}
+          nomeError={fieldErrors.responsavelNome}
+          cpfError={fieldErrors.responsavelCpf}
+          telefoneError={fieldErrors.responsavelTelefone}
           onNomeChange={(value) => updateField('guardianNome', value)}
+          onCpfChange={(value) => updateField('guardianCpf', value)}
           onVinculoChange={(value) => updateField('guardianVinculo', value)}
           onTelefoneChange={(value) => updateField('guardianTelefone', value)}
         />
 
-        <ContactPersonFieldset
-          legend="Contato de emergência"
-          nome={form.emergencyNome}
-          vinculo={form.emergencyVinculo}
-          telefone={form.emergencyTelefone}
-          onNomeChange={(value) => updateField('emergencyNome', value)}
-          onVinculoChange={(value) => updateField('emergencyVinculo', value)}
-          onTelefoneChange={(value) => updateField('emergencyTelefone', value)}
-        />
+        <fieldset className="space-y-2.5 border-t border-border-default pt-3.5">
+          <legend className="text-xs font-semibold text-text-secondary">
+            Contato de emergência
+          </legend>
+          <div className="grid gap-2.5 sm:grid-cols-2">
+            <Input
+              label="Nome e parentesco"
+              required
+              placeholder="Ex.: Maria Silva — Mãe"
+              value={form.emergencyNomeParentesco}
+              error={fieldErrors.emergenciaNomeParentesco}
+              onChange={(event) => updateField('emergencyNomeParentesco', event.target.value)}
+            />
+            <Input
+              label="Telefone do contato de emergência"
+              required
+              type="tel"
+              inputMode="numeric"
+              placeholder="(16) 99888-7766"
+              value={form.emergencyTelefone}
+              error={fieldErrors.emergenciaTelefone}
+              onChange={(event) =>
+                updateField('emergencyTelefone', formatPhoneMask(event.target.value))
+              }
+              className="tabular-nums"
+            />
+          </div>
+        </fieldset>
       </section>
 
       <section className="space-y-3.5 border-t border-border-default pt-4">
@@ -429,8 +506,16 @@ export function PatientRegistrationEditForm({
           />
           <Select
             label="Modalidade recomendada"
-            options={MODALITY_OPTIONS}
-            value={form.modalidade}
+            options={
+              isMinor
+                ? MODALITY_OPTIONS.filter((opt) => opt.value === 'Presencial')
+                : MODALITY_OPTIONS
+            }
+            value={isMinor ? 'Presencial' : form.modalidade}
+            error={fieldErrors.modalidade}
+            helperText={
+              isMinor ? 'Atendimento exclusivamente presencial para menores de até 15 anos (RN-13).' : undefined
+            }
             onChange={(event) => updateField('modalidade', event.target.value as PatientModality)}
           />
           <Input

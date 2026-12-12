@@ -1,3 +1,4 @@
+import type { StatusDocumento, TipoArquivoDocumento } from '../../../shared/types/documento';
 import type { AvailabilitySlot, Weekday } from '../../../shared/types/schedule';
 
 /**
@@ -10,7 +11,7 @@ export type PatientModality = 'Online' | 'Presencial';
 
 export type SocialProgramAnswer = 'Sim' | 'Não';
 
-export type PatientCareStatus = 'Ativo' | 'Concluído' | 'Interrompido';
+export type PatientCareStatus = 'Ativo' | 'Concluído' | 'Interrompido' | 'Arquivado';
 
 export type PatientStatusFilter = 'Todos' | PatientCareStatus;
 
@@ -29,18 +30,32 @@ export type PatientOutcomeType =
   | 'Encaminhamento Externo'
   | 'Impossibilidade de Contato'
   | 'RetornarFila'
-  | 'Excluir';
+  | 'Arquivar';
 
 export interface PatientDocument {
   id: string;
   nome: string;
   arquivo: string | null;
   status: PatientDocumentStatus;
+  tipoArquivo?: TipoArquivoDocumento;
+  statusDocumento?: StatusDocumento;
   enviadoPor?: string;
   enviadoEm?: string;
   aprovadoPor?: string | null;
   aprovadoEm?: string | null;
+  tamanhoBytes?: number;
   custom?: boolean;
+}
+
+export interface SessionEvolutionPreviousVersion {
+  versao: number;
+  data: string;
+  presenca: SessionPresence;
+  autor: string;
+  relato: string;
+  anamnese?: string;
+  retificadoEm: string;
+  justificativa: string;
 }
 
 export interface SessionEvolutionRecord {
@@ -50,6 +65,12 @@ export interface SessionEvolutionRecord {
   autor: string;
   relato: string;
   anamnese?: string;
+  versao?: number;
+  overrideSequencia?: boolean;
+  justificativaOverride?: string;
+  justificativaRetificacao?: string;
+  retificadoEm?: string;
+  versoesAnteriores?: readonly SessionEvolutionPreviousVersion[];
 }
 
 export interface ExtraSessionRequest {
@@ -93,12 +114,18 @@ export interface ActivePatient extends PatientRegistrationData {
   interrupcaoJustificativa?: string;
   interrupcaoData?: string;
   interrupcaoRegistradaPor?: string;
+  arquivadoData?: string;
+  arquivadoRegistradoPor?: string;
+  arquivadoObservacao?: string;
 }
 
 export interface PatientDocumentUploadPayload {
   fileName: string;
   docTypeId: string;
   docLabel: string;
+  arquivo?: File;
+  tipoArquivo?: TipoArquivoDocumento;
+  statusDocumento?: 'ASSINADO' | 'VIGENTE';
 }
 
 export interface SaveSessionEvolutionPayload {
@@ -108,6 +135,8 @@ export interface SaveSessionEvolutionPayload {
   presenca: SessionPresence;
   relato: string;
   anamnese?: string;
+  justificativaOverride?: string;
+  justificativaRetificacao?: string;
 }
 
 export interface ReassignPatientPayload {
@@ -129,6 +158,7 @@ export interface ContactPerson {
   nome: string;
   vinculo: string;
   telefone: string;
+  cpf?: string;
 }
 
 export interface PatientRegistrationData {
@@ -148,7 +178,7 @@ export interface PatientRegistrationData {
   email?: string;
   endereco?: string;
   responsavelLegal?: ContactPerson | null;
-  contatoEmergencia?: ContactPerson | null;
+  contatoEmergencia?: ContactPerson | string | null;
   limitacao?: string;
   participaProgramaSocial: SocialProgramAnswer;
   qualProgramaSocial?: string;

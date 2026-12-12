@@ -10,12 +10,17 @@ import { Skeleton } from '../shared/components/ui/Skeleton';
 import { useAuth } from '../shared/hooks/useAuth';
 import { RoleGuard } from './RoleGuard';
 
-const LoginPage = lazy(() =>
-  import('../modules/auth/pages/LoginPage').then((mod) => ({ default: mod.LoginPage })),
+const PaginaLogin = lazy(() =>
+  import('../modules/auth/pages/PaginaLogin').then((mod) => ({ default: mod.PaginaLogin })),
 );
-const RecoverPasswordPage = lazy(() =>
-  import('../modules/auth/pages/RecoverPasswordPage').then((mod) => ({
-    default: mod.RecoverPasswordPage,
+const PaginaRecuperarSenha = lazy(() =>
+  import('../modules/auth/pages/PaginaRecuperarSenha').then((mod) => ({
+    default: mod.PaginaRecuperarSenha,
+  })),
+);
+const PaginaRedefinirSenha = lazy(() =>
+  import('../modules/auth/pages/PaginaRedefinirSenha').then((mod) => ({
+    default: mod.PaginaRedefinirSenha,
   })),
 );
 const DashboardPage = lazy(() =>
@@ -28,14 +33,24 @@ const FilaTriagemPage = lazy(() =>
     default: mod.FilaTriagemPage,
   })),
 );
-const InscricaoAcolhimentoPage = lazy(() =>
-  import('../modules/triagem/pages/InscricaoAcolhimentoPage').then((mod) => ({
-    default: mod.InscricaoAcolhimentoPage,
+const PaginaInscricaoPaciente = lazy(() =>
+  import('../modules/paciente/pages/PaginaInscricaoPaciente').then((mod) => ({
+    default: mod.PaginaInscricaoPaciente,
   })),
 );
 const PacientesPage = lazy(() =>
   import('../modules/paciente/pages/PacientesPage').then((mod) => ({
     default: mod.PacientesPage,
+  })),
+);
+const PaginaColaboradores = lazy(() =>
+  import('../modules/colaboradores/pages/PaginaColaboradores').then((mod) => ({
+    default: mod.PaginaColaboradores,
+  })),
+);
+const PaginaInscricaoVoluntario = lazy(() =>
+  import('../modules/colaboradores/pages/PaginaInscricaoVoluntario').then((mod) => ({
+    default: mod.PaginaInscricaoVoluntario,
   })),
 );
 const MeuPerfilPage = lazy(() =>
@@ -73,12 +88,16 @@ export function AppRoutes() {
   const inicioItem = NAVIGATION_ITEMS.find((item) => item.route === '/inicio');
   const filaTriagemItem = NAVIGATION_ITEMS.find((item) => item.route === '/fila-triagem');
   const pacientesItem = NAVIGATION_ITEMS.find((item) => item.route === '/pacientes');
+  const voluntariosItem = NAVIGATION_ITEMS.find(
+    (item) => item.route === '/psicologos-voluntarios',
+  );
   const meuPerfilItem = NAVIGATION_ITEMS.find((item) => item.route === '/meu-perfil');
   const futureModuleItems = NAVIGATION_ITEMS.filter(
     (item) =>
       item.route !== '/inicio' &&
       item.route !== '/fila-triagem' &&
       item.route !== '/pacientes' &&
+      item.route !== '/psicologos-voluntarios' &&
       item.route !== '/meu-perfil',
   );
 
@@ -88,9 +107,13 @@ export function AppRoutes() {
         <Route path="/" element={<RootRedirect />} />
 
         {/* Rotas de autenticação e acesso público */}
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/recuperar-senha" element={<RecoverPasswordPage />} />
-        <Route path="/inscricao-acolhimento" element={<InscricaoAcolhimentoPage />} />
+        <Route path="/login" element={<PaginaLogin />} />
+        <Route path="/recuperar-senha" element={<PaginaRecuperarSenha />} />
+        <Route path="/esqueci-senha" element={<Navigate to="/recuperar-senha" replace />} />
+        <Route path="/redefinir-senha" element={<PaginaRedefinirSenha />} />
+        <Route path="/inscricao-acolhimento" element={<PaginaInscricaoPaciente />} />
+        <Route path="/inscricao-paciente" element={<PaginaInscricaoPaciente />} />
+        <Route path="/inscricao-voluntario" element={<PaginaInscricaoVoluntario />} />
         <Route path="/403" element={<ForbiddenPage />} />
         <Route path="/404" element={<NotFoundPage />} />
 
@@ -125,6 +148,15 @@ export function AppRoutes() {
             element={
               <RoleGuard access={pacientesItem?.access}>
                 <PacientesPage />
+              </RoleGuard>
+            }
+          />
+
+          <Route
+            path="/psicologos-voluntarios"
+            element={
+              <RoleGuard access={voluntariosItem?.access}>
+                <PaginaColaboradores />
               </RoleGuard>
             }
           />

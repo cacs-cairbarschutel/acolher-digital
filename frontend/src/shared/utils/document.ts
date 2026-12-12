@@ -28,11 +28,55 @@ export function formatPhoneMask(raw: string): string {
   return digits;
 }
 
+export function formatCepMask(raw: string): string {
+  const digits = raw.replace(/\D/g, '').slice(0, 8);
+  if (digits.length > 5) {
+    return `${digits.slice(0, 5)}-${digits.slice(5)}`;
+  }
+  return digits;
+}
+
 export function isValidCpfLength(cpf: string): boolean {
   return cpf.replace(/\D/g, '').length === 11;
+}
+
+/**
+ * Valida o CPF utilizando o algoritmo oficial de dígitos verificadores (Módulo 11),
+ * rejeitando sequências repetidas (ex.: 000.000.000-00, 111.111.111-11).
+ */
+export function isValidCpfDigits(cpf: string): boolean {
+  const digits = cpf.replace(/\D/g, '');
+  if (digits.length !== 11) return false;
+  if (/^(\d)\1{10}$/.test(digits)) return false;
+
+  let somaPrimeiro = 0;
+  for (let i = 0; i < 9; i += 1) {
+    somaPrimeiro += Number(digits[i]) * (10 - i);
+  }
+  let dv1 = (somaPrimeiro * 10) % 11;
+  if (dv1 === 10) dv1 = 0;
+  if (dv1 !== Number(digits[9])) return false;
+
+  let somaSegundo = 0;
+  for (let i = 0; i < 10; i += 1) {
+    somaSegundo += Number(digits[i]) * (11 - i);
+  }
+  let dv2 = (somaSegundo * 10) % 11;
+  if (dv2 === 10) dv2 = 0;
+  return dv2 === Number(digits[10]);
+}
+
+export function isValidCepLength(cep: string): boolean {
+  return cep.replace(/\D/g, '').length === 8;
 }
 
 export function isValidPhoneLength(phone: string): boolean {
   const len = phone.replace(/\D/g, '').length;
   return len === 10 || len === 11;
+}
+
+const VALID_EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+export function isValidEmail(email: string): boolean {
+  return VALID_EMAIL_PATTERN.test(email.trim());
 }

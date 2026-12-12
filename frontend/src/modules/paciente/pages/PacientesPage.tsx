@@ -40,10 +40,11 @@ import {
  * Prontuário/Ficha, Remanejamento e Desfecho respeitando rigorosamente o RBAC e sigilo clínico.
  */
 export function PacientesPage() {
-  const { user } = useAuth();
+  const { user, session } = useAuth();
   const { hasPermission } = useRBAC();
 
   const actorName = user?.nome ?? 'Equipe CACS';
+  const isSimulatedDev = import.meta.env.DEV && Boolean(session?.isSimulated);
   const hasGlobalScope =
     hasPermission(PERMISSIONS.PACIENTES_VISUALIZAR_GLOBAL) ||
     hasPermission(PERMISSIONS.PACIENTES_VISUALIZAR_CADASTRAL);
@@ -54,6 +55,7 @@ export function PacientesPage() {
     hasPermission(PERMISSIONS.PRONTUARIO_VISUALIZAR_SUPERVISAO);
   const canManageCycles = hasPermission(PERMISSIONS.PRONTUARIO_GERENCIAR_CICLOS);
   const canReassign = hasGlobalScope;
+  const canManageOutcomes = canManageCycles || canReassign;
   const showDocumentsTab = hasGlobalScope;
 
   const {
@@ -73,11 +75,13 @@ export function PacientesPage() {
     approveDocument,
     revokeDocumentApproval,
     uploadDocument,
+    downloadDocument,
+    downloadingDocumentId,
     removeCustomDocument,
     reassignPatient,
     registerOutcome,
     reactivatePatient,
-  } = usePacientes(actorName);
+  } = usePacientes(actorName, isSimulatedDev);
 
   // Filtros combináveis, ordenação e paginação
   const [searchQuery, setSearchQuery] = useState('');
@@ -317,6 +321,7 @@ export function PacientesPage() {
                 { value: 'Ativo', label: 'Ativo' },
                 { value: 'Concluído', label: 'Concluído' },
                 { value: 'Interrompido', label: 'Interrompido' },
+                { value: 'Arquivado', label: 'Arquivado' },
               ]}
             />
 
@@ -401,17 +406,19 @@ export function PacientesPage() {
               isPsychologistScope={isPsychologistScope}
               hasClinicalAccess={hasClinicalAccess}
               canReassign={canReassign}
+              canManageOutcomes={canManageOutcomes}
               onOpenRecord={setRecordTargetId}
               onReassign={setReassignTargetId}
               onOpenOutcome={(id) => setOutcomeTarget({ id })}
               onReactivate={reactivatePatient}
-              onRequestDelete={(id) => setOutcomeTarget({ id, initialOutcome: 'Excluir' })}
+              onRequestArchive={(id) => setOutcomeTarget({ id, initialOutcome: 'Arquivar' })}
             />
 
             <PatientsTableView
               items={pageItems}
               hasClinicalAccess={hasClinicalAccess}
               canReassign={canReassign}
+              canManageOutcomes={canManageOutcomes}
               sortField={sortField}
               sortDirection={sortDirection}
               onSort={handleSortColumn}
@@ -419,7 +426,7 @@ export function PacientesPage() {
               onReassign={setReassignTargetId}
               onOpenOutcome={(id) => setOutcomeTarget({ id })}
               onReactivate={reactivatePatient}
-              onRequestDelete={(id) => setOutcomeTarget({ id, initialOutcome: 'Excluir' })}
+              onRequestArchive={(id) => setOutcomeTarget({ id, initialOutcome: 'Arquivar' })}
             />
           </>
         )}
@@ -444,6 +451,9 @@ export function PacientesPage() {
         hasClinicalAccess={hasClinicalAccess}
         canManageCycles={canManageCycles}
         showDocumentsTab={showDocumentsTab}
+        canUploadDocuments={hasGlobalScope}
+        canValidateDocuments={hasGlobalScope}
+        downloadingDocumentId={downloadingDocumentId}
         extraRequests={recordExtraRequests}
         onClose={() => setRecordTargetId(null)}
         onSaveRegistration={saveRegistration}
@@ -453,6 +463,7 @@ export function PacientesPage() {
         onApproveDocument={approveDocument}
         onRevokeDocumentApproval={revokeDocumentApproval}
         onUploadDocument={uploadDocument}
+        onDownloadDocument={downloadDocument}
         onRemoveCustomDocument={removeCustomDocument}
         onNotifyDownload={(title, message) =>
           setFeedback({ variant: 'info', title, message })
@@ -470,7 +481,7 @@ export function PacientesPage() {
       <PatientOutcomeDrawer
         patient={outcomePatientTarget}
         initialOutcome={outcomeTarget?.initialOutcome}
-        hasClinicalAccess={hasClinicalAccess}
+        canManageCycles={canManageCycles}
         onClose={() => setOutcomeTarget(null)}
         onConfirmOutcome={registerOutcome}
       />

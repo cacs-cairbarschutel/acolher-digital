@@ -34,6 +34,9 @@ export interface PatientRecordDrawerProps {
   hasClinicalAccess: boolean;
   canManageCycles: boolean;
   showDocumentsTab: boolean;
+  canUploadDocuments?: boolean;
+  canValidateDocuments?: boolean;
+  downloadingDocumentId?: string | null;
   extraRequests: readonly ExtraSessionRequest[];
   onClose: () => void;
   onSaveRegistration: (patientId: string, updates: PatientRegistrationUpdate) => void;
@@ -43,6 +46,7 @@ export interface PatientRecordDrawerProps {
   onApproveDocument: (patientId: string, docId: string) => void;
   onRevokeDocumentApproval: (patientId: string, docId: string) => void;
   onUploadDocument: (patientId: string, payload: PatientDocumentUploadPayload) => void;
+  onDownloadDocument: (docId: string, fileName: string) => Promise<void> | void;
   onRemoveCustomDocument: (patientId: string, docId: string) => void;
   onNotifyDownload?: (title: string, message: string) => void;
 }
@@ -56,6 +60,9 @@ export function PatientRecordDrawer({
   hasClinicalAccess,
   canManageCycles,
   showDocumentsTab,
+  canUploadDocuments = true,
+  canValidateDocuments = true,
+  downloadingDocumentId = null,
   extraRequests,
   onClose,
   onSaveRegistration,
@@ -65,6 +72,7 @@ export function PatientRecordDrawer({
   onApproveDocument,
   onRevokeDocumentApproval,
   onUploadDocument,
+  onDownloadDocument,
   onRemoveCustomDocument,
   onNotifyDownload,
 }: PatientRecordDrawerProps) {
@@ -152,7 +160,7 @@ export function PatientRecordDrawer({
         <PatientRegistrationDetails
           patient={patient}
           hasClinicalAccess={hasClinicalAccess}
-          canEdit={patient.status !== 'Concluído'}
+          canEdit={patient.status === 'Ativo'}
           onSaveRegistration={onSaveRegistration}
           onEditingChange={setIsEditingRegistration}
         />
@@ -167,9 +175,13 @@ export function PatientRecordDrawer({
             content: (
               <PatientDocumentsTab
                 patient={patient}
+                podeEnviarDocumentos={canUploadDocuments && patient.status !== 'Arquivado'}
+                podeValidarDocumentos={canValidateDocuments && patient.status !== 'Arquivado'}
+                baixandoDocumentoId={downloadingDocumentId}
                 onApproveDocument={onApproveDocument}
                 onRevokeDocumentApproval={onRevokeDocumentApproval}
                 onUploadDocument={onUploadDocument}
+                onDownloadDocument={onDownloadDocument}
                 onRemoveCustomDocument={onRemoveCustomDocument}
               />
             ),

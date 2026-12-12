@@ -47,7 +47,7 @@ export function QueueMobileCards({
                   {item.idade} anos • {item.telefone}
                 </p>
               </div>
-              <PriorityBadge priority={item.prioridade} />
+              <PriorityBadge priority={item.prioridade} urgenciaAguda={item.urgenciaAguda} />
             </div>
 
             <dl className="space-y-2 rounded-[var(--radius-control)] border border-border-default bg-surface-secondary p-3 text-xs">

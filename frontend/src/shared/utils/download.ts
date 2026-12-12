@@ -10,15 +10,7 @@ export function escapeCsvCell(value: string | number): string {
   return `"${safe.replace(/"/g, '""')}"`;
 }
 
-/**
- * Utilitário isolado para disparo de download de arquivos de texto/CSV no navegador.
- */
-export function downloadTextFile(
-  content: string,
-  filename: string,
-  mimeType: string = 'text/plain;charset=utf-8;',
-): void {
-  const blob = new Blob([content], { type: mimeType });
+export function downloadBlobFile(blob: Blob, filename: string): void {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;

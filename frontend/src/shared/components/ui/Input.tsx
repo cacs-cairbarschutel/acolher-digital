@@ -1,10 +1,11 @@
-import { forwardRef, useId, type InputHTMLAttributes } from 'react';
+import { forwardRef, useId, type InputHTMLAttributes, type ReactNode } from 'react';
 import { cn } from '../../utils/cn';
 
 export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   label: string;
   helperText?: string;
   error?: string;
+  rightAdornment?: ReactNode;
   containerClassName?: string;
 }
 
@@ -14,6 +15,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
       label,
       helperText,
       error,
+      rightAdornment,
       required,
       disabled,
       readOnly,
@@ -42,29 +44,35 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           )}
         </label>
 
-        <input
-          ref={ref}
-          id={inputId}
-          required={required}
-          disabled={disabled}
-          readOnly={readOnly}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={describedBy}
-          className={cn(
-            'h-10 w-full rounded-[var(--radius-control)] border px-3 text-sm text-text-primary',
-            'placeholder:text-text-muted transition-colors duration-[150ms]',
-            'focus:border-brand-blue-interactive',
-            error
-              ? 'border-border-error bg-danger-bg/40'
-              : readOnly
-                ? 'border-border-default bg-surface-tertiary text-text-secondary cursor-default'
-                : 'border-border-strong bg-surface-control hover:border-brand-blue-interactive',
-            disabled &&
-              'border-border-default bg-surface-disabled text-text-disabled cursor-not-allowed',
-            className,
+        <div className="relative flex items-center">
+          <input
+            ref={ref}
+            id={inputId}
+            required={required}
+            disabled={disabled}
+            readOnly={readOnly}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={describedBy}
+            className={cn(
+              'h-10 w-full rounded-[var(--radius-control)] border px-3 text-sm text-text-primary',
+              'placeholder:text-text-muted transition-colors duration-[150ms]',
+              'focus:border-brand-blue-interactive',
+              rightAdornment && 'pr-11',
+              error
+                ? 'border-border-error bg-danger-bg/40'
+                : readOnly
+                  ? 'border-border-default bg-surface-tertiary text-text-secondary cursor-default'
+                  : 'border-border-strong bg-surface-control hover:border-brand-blue-interactive',
+              disabled &&
+                'border-border-default bg-surface-disabled text-text-disabled cursor-not-allowed',
+              className,
+            )}
+            {...rest}
+          />
+          {rightAdornment && (
+            <div className="absolute right-1.5 flex items-center">{rightAdornment}</div>
           )}
-          {...rest}
-        />
+        </div>
 
         {error && (
           <p id={errorId} role="alert" className="text-xs font-medium text-danger-fg">

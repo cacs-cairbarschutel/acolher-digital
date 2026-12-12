@@ -4,9 +4,12 @@ import { buildPdfArrayBuffer } from '../../../shared/utils/pdfExport';
 import { INITIAL_ACTIVE_PATIENTS } from '../mocks/pacientes';
 import {
   buildOperationalPatientsExcelSpec,
+  contarSessoesRealizadas,
+  estaDentroPrazoRetificacao,
   filterPatients,
   findScheduleConflict,
   getCycleProgressPercent,
+  sessaoBloqueadaPorSequencia,
 } from '../utils/pacientes';
 import {
   buildPatientBriefReportPdfSpec,
@@ -18,10 +21,10 @@ import {
 } from '../utils/pacienteValidation';
 
 describe('Domínio Paciente — validadores e regras puras', () => {
-  it('retorna erros granulares por campo para identificação inválida', () => {
+  it('retorna erros granulares por campo para identificação inválida (incluindo dígito verificador de CPF)', () => {
     const result = validatePatientIdentification({
       nome: '   ',
-      cpf: '123',
+      cpf: '123.456.789-01',
       dataNascimento: '99/99/9999',
       telefone: '11',
     });
@@ -37,7 +40,7 @@ describe('Domínio Paciente — validadores e regras puras', () => {
   it('calcula idade corretamente quando identificação é válida', () => {
     const result = validatePatientIdentification({
       nome: 'Paciente Teste',
-      cpf: '123.456.789-01',
+      cpf: '529.982.247-25',
       dataNascimento: '10/04/2000',
       telefone: '(11) 98765-4321',
     });
@@ -45,6 +48,36 @@ describe('Domínio Paciente — validadores e regras puras', () => {
     expect(result.error).toBeNull();
     expect(result.fieldErrors).toEqual({});
     expect(result.idade).toBeGreaterThanOrEqual(25);
+  });
+
+  it('exige responsável legal completo e modalidade Presencial para menores de até 15 anos (RN-06 / RN-13)', () => {
+    const anoMenor = new Date().getFullYear() - 12;
+    const bloqueado = validatePatientIdentification({
+      nome: 'Adolescente Teste',
+      cpf: '529.982.247-25',
+      dataNascimento: `10/04/${anoMenor}`,
+      telefone: '(11) 98765-4321',
+      modalidade: 'Online',
+    });
+
+    expect(bloqueado.fieldErrors.responsavelNome).toBeDefined();
+    expect(bloqueado.fieldErrors.responsavelCpf).toBeDefined();
+    expect(bloqueado.fieldErrors.responsavelTelefone).toBeDefined();
+    expect(bloqueado.fieldErrors.modalidade).toBeDefined();
+
+    const valido = validatePatientIdentification({
+      nome: 'Adolescente Teste',
+      cpf: '529.982.247-25',
+      dataNascimento: `10/04/${anoMenor}`,
+      telefone: '(11) 98765-4321',
+      modalidade: 'Presencial',
+      responsavelLegal: {
+        nome: 'Responsável Legal Teste',
+        cpf: '390.533.447-05',
+        telefone: '(11) 98888-7777',
+      },
+    });
+    expect(valido.error).toBeNull();
   });
 
   it('exige especificação de programa social apenas quando participa === Sim', () => {
@@ -90,6 +123,38 @@ describe('Domínio Paciente — validadores e regras puras', () => {
       'pac-sim-01',
     );
     expect(ignoredSelf).toBeNull();
+  });
+
+  it('aplica invariantes clínicas RN-02 (trava sequencial), RN-08 (prazo 60d) e RN-15 (faltas não avançam ciclo)', () => {
+    const historico = [
+      { numero: 1, data: '01/11/2026', presenca: 'Presente' as const, autor: 'Psi', relato: 'Ok' },
+      {
+        numero: 2,
+        data: '08/11/2026',
+        presenca: 'Falta Justificada' as const,
+        autor: 'Psi',
+        relato: 'Avisou',
+      },
+      {
+        numero: 3,
+        data: '15/11/2026',
+        presenca: 'Falta Injustificada' as const,
+        autor: 'Psi',
+        relato: 'Ausente',
+      },
+    ];
+
+    // RN-15: Apenas sessões com presença confirmada avançam o ciclo de 12 sessões
+    expect(contarSessoesRealizadas(historico)).toBe(1);
+
+    // RN-02: Sessão 4 liberada após 3 preenchida; Sessão 5 bloqueada enquanto 4 estiver vazia
+    expect(sessaoBloqueadaPorSequencia(4, historico)).toBe(false);
+    expect(sessaoBloqueadaPorSequencia(5, historico)).toBe(true);
+
+    // RN-08: Retificação dentro e fora da janela de 60 dias
+    const referencia = new Date(2026, 10, 30); // 30/11/2026
+    expect(estaDentroPrazoRetificacao('15/11/2026', referencia)).toBe(true);
+    expect(estaDentroPrazoRetificacao('01/08/2026', referencia)).toBe(false);
   });
 
   it('calcula percentual de ciclo limitado a 100%', () => {

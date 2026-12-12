@@ -93,6 +93,8 @@ export function ReassignPatientDrawer({
     return null;
   }
 
+  const isMinor = patient.idade <= 15;
+
   const conflict = selectedPsychName
     ? findScheduleConflict(allPatients, selectedPsychName, selectedDay, selectedHour, patient.id)
     : null;
@@ -170,6 +172,13 @@ export function ReassignPatientDrawer({
           </dl>
         </section>
 
+        {isMinor && (
+          <Alert variant="warning" title="Atendimento presencial obrigatório (RN-13)">
+            Este paciente possui {patient.idade} anos (menor de até 15 anos). Apenas psicólogos
+            voluntários com atendimento <strong>Presencial</strong> podem assumir o acompanhamento.
+          </Alert>
+        )}
+
         <section className="space-y-3">
           <div className="flex items-center justify-between gap-2">
             <h3 className="text-sm font-semibold text-text-primary">
@@ -194,6 +203,8 @@ export function ReassignPatientDrawer({
               const occupied = getPsychologistOccupiedCount(allPatients, psych.nome, patient.id);
               const freeCount = Math.max(0, psych.limite - occupied);
               const isFull = !isCurrent && freeCount === 0;
+              const isMinorIncompatible = isMinor && !psych.modalidades.includes('Presencial');
+              const isDisabled = isFull || isMinorIncompatible;
               const isSelected = selectedPsychName === psych.nome;
               const slotConflict = findScheduleConflict(
                 allPatients,
@@ -207,14 +218,14 @@ export function ReassignPatientDrawer({
                 <button
                   key={psych.id}
                   type="button"
-                  disabled={isFull}
+                  disabled={isDisabled}
                   onClick={() => {
                     setSelectedPsychName(psych.nome);
                     setError(null);
                   }}
                   className={cn(
                     'w-full rounded-[var(--radius-card)] border px-3.5 py-2.5 text-left transition-colors',
-                    isFull
+                    isDisabled
                       ? 'cursor-not-allowed border-border-default bg-surface-secondary opacity-60'
                       : isSelected
                         ? 'border-2 border-brand-blue-interactive bg-brand-blue-soft/60'
@@ -230,7 +241,7 @@ export function ReassignPatientDrawer({
                         </span>
                       </p>
                       <p className="mt-0.5 truncate text-xs text-text-secondary">
-                        {psych.abordagem}
+                        {psych.abordagem} • {psych.modalidades.join(' / ')}
                       </p>
                     </div>
                     <div className="flex shrink-0 flex-col items-end gap-1">
@@ -241,9 +252,13 @@ export function ReassignPatientDrawer({
                             ? '0 vagas'
                             : `${freeCount} ${freeCount === 1 ? 'vaga livre' : 'vagas livres'}`}
                       </span>
-                      <Badge variant={slotConflict ? 'danger' : 'success'}>
-                        {slotConflict ? 'Choque de horário' : 'Horário livre'}
-                      </Badge>
+                      {isMinorIncompatible ? (
+                        <Badge variant="danger">Somente Online (RN-13)</Badge>
+                      ) : (
+                        <Badge variant={slotConflict ? 'danger' : 'success'}>
+                          {slotConflict ? 'Choque de horário' : 'Horário livre'}
+                        </Badge>
+                      )}
                     </div>
                   </div>
                 </button>

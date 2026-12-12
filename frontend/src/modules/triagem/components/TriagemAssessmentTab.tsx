@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { Alert } from '../../../shared/components/ui/Alert';
 import { ClinicalPrivacyAlert } from '../../../shared/components/ui/ClinicalPrivacyAlert';
 import { DetailField } from '../../../shared/components/ui/SectionHeading';
@@ -12,9 +13,11 @@ export interface TriagemAssessmentTabProps {
   hasClinicalAccess: boolean;
   canEditClinicalTriage: boolean;
   priority: TriagePriority;
+  urgenciaAguda: boolean;
   notes: string;
   notesError?: string;
   onPriorityChange: (next: TriagePriority) => void;
+  onUrgenciaAgudaChange: (next: boolean) => void;
   onNotesChange: (next: string) => void;
 }
 
@@ -26,12 +29,15 @@ export function TriagemAssessmentTab({
   hasClinicalAccess,
   canEditClinicalTriage,
   priority,
+  urgenciaAguda,
   notes,
   notesError,
   onPriorityChange,
+  onUrgenciaAgudaChange,
   onNotesChange,
 }: TriagemAssessmentTabProps) {
   const groupedAvailability = groupAvailabilityByWeekday(patient.disponibilidades);
+  const urgenciaId = useId();
 
   return (
     <div className="space-y-4">
@@ -94,6 +100,29 @@ export function TriagemAssessmentTab({
               value={priority}
               onChange={(event) => onPriorityChange(event.target.value as TriagePriority)}
             />
+
+            <label
+              htmlFor={urgenciaId}
+              className="flex cursor-pointer items-start gap-2.5 rounded-[var(--radius-control)] border border-danger-border/60 bg-danger-bg/40 p-3 text-xs text-text-primary"
+            >
+              <input
+                id={urgenciaId}
+                type="checkbox"
+                disabled={!canEditClinicalTriage || Boolean(patient.desfecho)}
+                checked={urgenciaAguda}
+                onChange={(event) => onUrgenciaAgudaChange(event.target.checked)}
+                className="mt-0.5 h-4 w-4 rounded border-border-strong accent-danger-fg"
+              />
+              <span>
+                <strong className="font-semibold text-danger-fg">
+                  Sinalizar urgência / sofrimento agudo (RN-16)
+                </strong>
+                <span className="mt-0.5 block text-text-secondary">
+                  Marcação manual exclusiva da Coordenação Técnica. Posiciona o paciente no topo da
+                  fila assistencial sem inferência automática.
+                </span>
+              </span>
+            </label>
 
             <Textarea
               label="Parecer clínico e justificativa da prioridade"

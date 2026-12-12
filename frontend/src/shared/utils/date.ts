@@ -81,3 +81,15 @@ export function formatBirthDateMask(raw: string): string {
   }
   return digits;
 }
+
+/**
+ * Converte data civil brasileira `DD/MM/AAAA` para ISO civil `YYYY-MM-DD` sem deslocamento de fuso.
+ */
+export function formatBrDateToIso(dateStr: string): string | null {
+  const parsed = parseBrDate(dateStr);
+  if (!parsed) return null;
+  const year = String(parsed.getFullYear()).padStart(4, '0');
+  const month = String(parsed.getMonth() + 1).padStart(2, '0');
+  const day = String(parsed.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}

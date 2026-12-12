@@ -27,9 +27,29 @@ export {
 } from './utils/patientExports';
 
 export {
+  converterContatoEmergenciaParaPessoa,
+  extrairContatoEmergencia,
+  formatarContatoEmergencia,
+  type ContatoEmergenciaDesmembrado,
+} from './utils/contatoEmergencia';
+
+export {
   validatePatientIdentification,
   validatePatientSocioeconomic,
   type IdentificationValidationInput,
   type PatientFieldErrors,
   type SocioeconomicValidationInput,
 } from './utils/pacienteValidation';
+
+export {
+  OPCOES_UPLOAD_DOCUMENTO_PACIENTE,
+  mapearDocumentosPacienteParaCicloVida,
+  type DocumentoPacienteBase,
+} from './utils/documentosPaciente';
+
+export type {
+  EnderecoInscricaoPacienteDTO,
+  InscricaoPacienteRequisicaoDTO,
+  PreferenciaModalidadePaciente,
+  RespostaInscricaoPacienteDTO,
+} from './types/inscricaoPaciente';

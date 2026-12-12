@@ -5,6 +5,7 @@ import type {
 } from '../../../shared/utils/pdfExport';
 import { groupAvailabilityByWeekday } from '../../../shared/utils/schedule';
 import type { ActivePatient, PatientRegistrationData } from '../types/paciente';
+import { extrairContatoEmergencia, formatarContatoEmergencia } from './contatoEmergencia';
 
 export interface PatientSheetExportOptions {
   includeClinical: boolean;
@@ -55,10 +56,14 @@ export function buildPatientRegistrationPdfSpec(
         },
         {
           label: 'Contato de emergência',
-          value:
-            patient.contatoEmergencia?.nome || patient.contatoEmergencia?.telefone
-              ? `${patient.contatoEmergencia.nome || 'Sem nome'} (${patient.contatoEmergencia.vinculo || 'Contato'}) — ${patient.contatoEmergencia.telefone || 'Sem telefone'}`
-              : 'Não informado',
+          value: (() => {
+            const { nomeParentesco, telefone } = extrairContatoEmergencia(
+              patient.contatoEmergencia,
+            );
+            return nomeParentesco || telefone
+              ? formatarContatoEmergencia(nomeParentesco, telefone)
+              : 'Não informado';
+          })(),
         },
       ],
     },

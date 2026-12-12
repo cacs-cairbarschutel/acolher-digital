@@ -1,3 +1,4 @@
+import type { StatusDocumento, TipoArquivoDocumento } from '../../../shared/types/documento';
 import type { AvailabilitySlot } from '../../../shared/types/schedule';
 import type {
   ContactPerson,
@@ -6,7 +7,7 @@ import type {
   SocialProgramAnswer,
 } from '../../paciente';
 
-export type TriagePriority = 'Muito Alta' | 'Alta' | 'Média' | 'Baixa';
+export type TriagePriority = 'Alta' | 'Média' | 'Baixa';
 
 export type QueueDocumentStatus = 'Pendente' | 'Anexado' | 'Assinado' | 'Aprovado';
 
@@ -37,10 +38,13 @@ export interface QueueDocument {
   nome: string;
   arquivo: string | null;
   status: QueueDocumentStatus;
+  tipoArquivo?: TipoArquivoDocumento;
+  statusDocumento?: StatusDocumento;
   enviadoPor?: string;
   enviadoEm?: string;
   aprovadoPor?: string | null;
   aprovadoEm?: string | null;
+  tamanhoBytes?: number;
   custom?: boolean;
 }
 
@@ -48,6 +52,7 @@ export interface TriageHistoryEntry {
   usuario: string;
   dataHora: string;
   prioridade: TriagePriority;
+  urgenciaAguda?: boolean;
   justificativa: string;
 }
 
@@ -65,6 +70,8 @@ export interface QueueOutcome {
  */
 export interface QueuePatient extends PatientRegistrationData {
   prioridade: TriagePriority;
+  /** Sinalização manual exclusiva da Coordenação Técnica para casos de urgência/sofrimento agudo (RN-16) */
+  urgenciaAguda?: boolean;
   prioridadeDefinidaPor?: string;
   prioridadeDefinidaEm?: string;
   tcleAssinado: boolean;
@@ -109,6 +116,7 @@ export interface NewQueuePatientInput {
   qualProgramaSocial?: string;
   origem: string;
   prioridade: TriagePriority;
+  urgenciaAguda?: boolean;
   motivoTerapia: string;
   maioresQueixas: string;
   acompanhamentoAnterior?: string;

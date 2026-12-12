@@ -14,14 +14,13 @@ import type {
 } from '../types/triagem';
 
 const PRIORITY_WEIGHTS: Record<TriagePriority, number> = {
-  'Muito Alta': 4,
   Alta: 3,
   Média: 2,
   Baixa: 1,
 };
 
-export function getPriorityWeight(priority: TriagePriority): number {
-  return PRIORITY_WEIGHTS[priority] ?? 0;
+function getPriorityWeight(item: QueuePatient): number {
+  return (PRIORITY_WEIGHTS[item.prioridade] ?? 0) + (item.urgenciaAguda ? 10 : 0);
 }
 
 export function getDocumentationState(item: QueuePatient): QueueDocumentationState {
@@ -45,7 +44,11 @@ export function isVolunteerCompatible(
   psychologist: AvailablePsychologist,
   patient: QueuePatient,
 ): boolean {
-  const modalityOk = psychologist.modalidades.includes(patient.modalidade);
+  // RN-13: Pacientes com até 15 anos só podem ser vinculados a psicólogos que atendam presencialmente
+  const isMinor = patient.idade <= 15;
+  const modalityOk = isMinor
+    ? psychologist.modalidades.includes('Presencial')
+    : psychologist.modalidades.includes(patient.modalidade);
   if (!modalityOk) return false;
   if (patient.disponibilidades.length === 0) return true;
 
@@ -123,7 +126,7 @@ export function sortQueueItems(
     } else if (field === 'dataInscricao') {
       comparison = getDaysWaiting(a.dataInscricao) - getDaysWaiting(b.dataInscricao);
     } else if (field === 'prioridade') {
-      comparison = getPriorityWeight(a.prioridade) - getPriorityWeight(b.prioridade);
+      comparison = getPriorityWeight(a) - getPriorityWeight(b);
       if (comparison === 0) {
         comparison = getDaysWaiting(a.dataInscricao) - getDaysWaiting(b.dataInscricao);
       }

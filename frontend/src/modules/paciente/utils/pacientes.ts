@@ -1,5 +1,6 @@
 import { WEEKDAY_ORDER } from '../../../config/cadastros';
 import type { AvailabilitySlot, Weekday } from '../../../shared/types/schedule';
+import { getDaysWaiting } from '../../../shared/utils/date';
 import type { ExcelTableExportSpec } from '../../../shared/utils/excelExport';
 import type {
   ActivePatient,
@@ -8,7 +9,10 @@ import type {
   PatientSortDirection,
   PatientSortField,
   PatientStatusFilter,
+  SessionEvolutionRecord,
 } from '../types/paciente';
+
+export const PRAZO_RETIFICACAO_DIAS = 60;
 
 export interface PatientFilterCriteria {
   query: string;
@@ -21,7 +25,43 @@ const STATUS_WEIGHTS: Record<PatientCareStatus, number> = {
   Ativo: 3,
   Concluído: 2,
   Interrompido: 1,
+  Arquivado: 0,
 };
+
+/**
+ * Conta apenas sessões efetivamente realizadas (`Presente` com relato preenchido — RN-15).
+ * Faltas justificadas ou injustificadas nunca avançam o ciclo de 12 atendimentos.
+ */
+export function contarSessoesRealizadas(
+  historico: readonly SessionEvolutionRecord[],
+): number {
+  return historico.filter(
+    (entry) => entry.presenca === 'Presente' && entry.relato.trim().length > 0,
+  ).length;
+}
+
+/**
+ * Verifica trava sequencial (RN-02 / RF-11): sessão N > 1 exige registro prévio da sessão N-1.
+ */
+export function sessaoBloqueadaPorSequencia(
+  numeroSessao: number,
+  historico: readonly SessionEvolutionRecord[],
+): boolean {
+  if (numeroSessao <= 1) return false;
+  if (historico.some((entry) => entry.numero === numeroSessao)) return false;
+  return !historico.some((entry) => entry.numero === numeroSessao - 1);
+}
+
+/**
+ * Verifica se uma evolução já salva ainda está dentro da janela de retificação (até 60 dias — RN-08).
+ */
+export function estaDentroPrazoRetificacao(
+  dataSessaoBr: string,
+  dataReferencia: Date = new Date(),
+  limiteDias: number = PRAZO_RETIFICACAO_DIAS,
+): boolean {
+  return getDaysWaiting(dataSessaoBr, dataReferencia) <= limiteDias;
+}
 
 export function formatFixedScheduleSlot(dia: Weekday, hora: string): string {
   return `${dia} às ${hora}`;

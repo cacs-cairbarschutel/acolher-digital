@@ -190,6 +190,107 @@ describe('httpClient (integração Spring Security + JWT)', () => {
     });
   });
 
+  it('interpreta RFC 7807 (application/problem+json) e mapeia HTTP 423 (LOCKED) e HTTP 429 (RATE_LIMITED)', async () => {
+    globalThis.fetch = vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            type: 'https://acolherdigital.cacs.org.br/erros/conta-bloqueada',
+            title: 'Conta bloqueada',
+            status: 423,
+            detail: 'Conta bloqueada por 15 minutos após 3 tentativas inválidas.',
+          }),
+          {
+            status: 423,
+            headers: { 'content-type': 'application/problem+json' },
+          },
+        ),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            title: 'Limite excedido',
+            status: 429,
+            detail: 'Aguarde 60 segundos antes de tentar novamente.',
+          }),
+          {
+            status: 429,
+            headers: { 'content-type': 'application/problem+json; charset=utf-8' },
+          },
+        ),
+      );
+
+    await expect(
+      apiClient.post('/api/v1/autenticacao/login', {}, { skipAuth: true, skipAuthRefresh: true }),
+    ).rejects.toMatchObject({
+      status: 423,
+      code: 'LOCKED',
+      message: 'Conta bloqueada por 15 minutos após 3 tentativas inválidas.',
+    });
+
+    await expect(
+      apiClient.post('/api/v1/autenticacao/login', {}, { skipAuth: true, skipAuthRefresh: true }),
+    ).rejects.toMatchObject({
+      status: 429,
+      code: 'RATE_LIMITED',
+      message: 'Aguarde 60 segundos antes de tentar novamente.',
+    });
+  });
+
+  it('não aciona onUnauthorized em HTTP 401 quando skipAuth está ativo (ex.: tentativa de login inválida)', async () => {
+    const onUnauthorized = vi.fn();
+    registerApiHandlers({ onUnauthorized });
+
+    globalThis.fetch = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          title: 'Credenciais inválidas',
+          status: 401,
+          detail: 'E-mail ou senha incorretos.',
+        }),
+        {
+          status: 401,
+          headers: { 'content-type': 'application/problem+json' },
+        },
+      ),
+    );
+
+    await expect(
+      apiClient.post('/api/v1/autenticacao/login', {}, { skipAuth: true, skipAuthRefresh: true }),
+    ).rejects.toMatchObject({
+      status: 401,
+      code: 'UNAUTHORIZED',
+      message: 'E-mail ou senha incorretos.',
+    });
+
+    expect(onUnauthorized).not.toHaveBeenCalled();
+  });
+
+  it('executa downloadBlob autenticado com Authorization Bearer e extrai nome do arquivo de Content-Disposition', async () => {
+    registerApiHandlers({ getAccessToken: () => 'jwt-download-pdf' });
+
+    const pdfBytes = new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d]);
+    const fetchMock = vi.fn().mockResolvedValueOnce(
+      new Response(pdfBytes, {
+        status: 200,
+        headers: {
+          'content-type': 'application/pdf',
+          'content-disposition': 'attachment; filename="Carteira_CRP_Voluntario.pdf"',
+        },
+      }),
+    );
+    globalThis.fetch = fetchMock;
+
+    const result = await apiClient.downloadBlob('/api/v1/documentos/42/download');
+
+    const sentHeaders = fetchMock.mock.calls[0]?.[1]?.headers as Headers;
+    expect(sentHeaders.get('Authorization')).toBe('Bearer jwt-download-pdf');
+    expect(result.filename).toBe('Carteira_CRP_Voluntario.pdf');
+    expect(result.contentType).toContain('application/pdf');
+    expect(result.blob.size).toBe(5);
+  });
+
   it('aborta e lança ApiError com código TIMEOUT quando excede timeoutMs', async () => {
     vi.useFakeTimers();
 
