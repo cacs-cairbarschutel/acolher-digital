@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <title>Termo de Adesão ao Serviço Voluntário – Psicólogo(a)</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 34mm 18mm 26mm 18mm;
+            border-top: 8pt solid #b86be0;
+            border-bottom: 8pt solid #b86be0;
+
+            @top-center {
+                content: element(cabecalho-institucional);
+                width: 100%;
+            }
+
+            @bottom-center {
+                content: element(rodape-institucional);
+                width: 100%;
+            }
+        }
+
+        body {
+            font-family: "Liberation Sans", "DejaVu Sans", Arial, sans-serif;
+            font-size: 10.5pt;
+            line-height: 1.48;
+            color: #1f2937;
+            margin: 0;
+            padding: 0;
+            background-image: url("classpath:/static/images/marca-dagua-cacs.png");
+            background-repeat: no-repeat;
+            background-position: center center;
+            background-size: 380pt auto;
+        }
+
+        .cabecalho {
+            position: running(cabecalho-institucional);
+            text-align: center;
+            padding-top: 6mm;
+        }
+
+        .cabecalho img {
+            height: 20mm;
+            width: auto;
+        }
+
+        .rodape {
+            position: running(rodape-institucional);
+            text-align: center;
+            font-size: 8pt;
+            line-height: 1.3;
+            color: #4b5563;
+            padding-bottom: 3mm;
+        }
+
+        .rodape img {
+            height: 7mm;
+            width: auto;
+            margin-bottom: 1mm;
+        }
+
+        .rodape a {
+            color: #374151;
+            text-decoration: underline;
+        }
+
+        h1.titulo-principal {
+            font-size: 12.5pt;
+            font-weight: bold;
+            text-align: center;
+            text-transform: uppercase;
+            color: #2b4c7e;
+            margin: 0 0 14pt 0;
+            letter-spacing: 0.3pt;
+        }
+
+        h2.secao-titulo {
+            font-size: 11pt;
+            font-weight: bold;
+            color: #2b4c7e;
+            margin: 13pt 0 5pt 0;
+            page-break-after: avoid;
+        }
+
+        p {
+            text-align: justify;
+            margin: 0 0 8pt 0;
+        }
+
+        .destaque-dado {
+            font-weight: bold;
+            color: #111827;
+        }
+
+        .bloco-declaracao {
+            margin-top: 12pt;
+            padding: 9pt 10pt;
+            background-color: #f8fafc;
+            border-left: 3pt solid #2b4c7e;
+        }
+
+        .tabela-assinaturas {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 22pt;
+            page-break-inside: avoid;
+        }
+
+        .tabela-assinaturas td {
+            width: 50%;
+            vertical-align: top;
+            padding: 6pt 10pt 6pt 0;
+            font-size: 9.5pt;
+            line-height: 1.4;
+        }
+
+        .linha-assinatura {
+            margin-top: 26pt;
+            border-top: 1pt solid #1f2937;
+            padding-top: 4pt;
+            width: 92%;
+        }
+
+        .data-local {
+            margin-top: 14pt;
+            text-align: right;
+            font-size: 10pt;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="cabecalho">
+        <img src="classpath:/static/images/logo-cacs.png" alt="Acolhimento Psicológico do CACS" />
+    </div>
+
+    <div class="rodape">
+        <img src="classpath:/static/images/icone-cacs.png" alt="Ícone CACS" /><br />
+        <strong>Projeto de Acolhimento Psicológico do CACS</strong><br />
+        Rua Francisco Preto, 213, Vila Morse, São Paulo/SP<br />
+        <a href="https://cacs-cairbarschutel.org.br/">https://cacs-cairbarschutel.org.br/</a> | (11) 3742-0516 / (11) 93290-0699
+    </div>
+
+    <h1 class="titulo-principal">TERMO DE ADESÃO AO SERVIÇO VOLUNTÁRIO – PSICÓLOGO(A)</h1>
+
+    <h2 class="secao-titulo">ENTRE AS PARTES</h2>
+    <p>
+        De um lado, o <strong>CACS – Complexo Assistencial Cairbar Schutel</strong>, inscrito no CNPJ sob o nº 62.909.114/0001-06, doravante denominado “CACS”, na qualidade de instituição responsável pela organização e gestão do projeto, bem como pela intermediação do acesso ao atendimento psicológico oferecido à comunidade; e, de outro lado,
+        <span class="destaque-dado" th:text="${nomeCompleto}">[NOME COMPLETO]</span>,
+        <span th:text="${estadoCivil != null ? estadoCivil : 'brasileiro(a)'}">[estado civil]</span>,
+        psicólogo(a), inscrito(a) no CRP sob o nº <span class="destaque-dado" th:text="${numCrp}">[NÚMERO]</span>,
+        inscrito(a) no CPF sob o nº <span class="destaque-dado" th:text="${cpf}">[NÚMERO]</span>,
+        e-mail <span class="destaque-dado" th:text="${email}">[E-MAIL]</span>
+        e telefone <span class="destaque-dado" th:text="${telefone}">[TELEFONE]</span>,
+        doravante denominado(a) “VOLUNTÁRIO(A)”.
+    </p>
+    <p>
+        As partes acima identificadas celebram o presente Termo de Adesão ao Serviço Voluntário, fundamentado na Lei nº 9.608/1998, que dispõe sobre o serviço voluntário, e nas normas, resoluções e diretrizes aplicáveis estabelecidas pelo Conselho Federal de Psicologia (CFP) e pelo Conselho Regional de Psicologia (CRP).
+    </p>
+
+    <h2 class="secao-titulo">INTRODUÇÃO</h2>
+    <p>
+        Este acordo tem como objetivo estabelecer, de forma clara e transparente, as condições, responsabilidades e limites relacionados à atuação do(a) psicólogo(a) voluntário(a) no CACS, assegurando que o profissional compreenda plenamente seu papel, seus direitos e suas responsabilidades durante o atendimento psicológico.
+    </p>
+    <p>
+        O trabalho voluntário é compreendido como uma forma de contribuir para a ampliação do acesso da população a serviços que, por diferentes razões, podem não estar disponíveis de maneira acessível a todas as pessoas. Nesse sentido, o CACS oferece atendimento psicológico gratuito por meio da psicoterapia breve, possibilitando que pessoas que não possuem condições de arcar com os custos de um acompanhamento psicológico particular tenham acesso ao serviço. A psicoterapia breve possui, em média, 12 sessões, podendo sua duração ser ajustada conforme a avaliação técnica do profissional e as necessidades do caso.
+    </p>
+    <p>
+        A atuação voluntária no CACS também possui caráter formativo e de desenvolvimento profissional. Como parte do suporte oferecido pelo projeto aos profissionais participantes, são disponibilizadas oportunidades de desenvolvimento da prática clínica, supervisão técnica, troca de experiências e ampliação do networking profissional. O objetivo é proporcionar ao voluntário um ambiente de aprendizado, aperfeiçoamento e construção de experiência clínica, sempre respeitando os limites éticos e técnicos da profissão.
+    </p>
+    <p>
+        O atendimento psicológico oferecido pelo CACS é distinto da avaliação psicológica e da avaliação neuropsicológica, que possuem objetivos, métodos e procedimentos específicos. Quando houver necessidade de avaliação, emissão de documentos psicológicos ou outras demandas que ultrapassem os serviços disponibilizados pelo projeto, o paciente poderá ser orientado e/ou encaminhado para outro serviço ou profissional, conforme avaliação técnica e ética do psicólogo responsável.
+    </p>
+    <p>
+        O CACS encontra-se em processo contínuo de expansão e aprimoramento. Como parte desse desenvolvimento, poderão ser implementadas, progressivamente, oficinas, grupos de estudos, palestras, atividades de capacitação e outras iniciativas voltadas à formação e ao desenvolvimento dos profissionais participantes. Essas ações têm como finalidade fortalecer a qualificação da equipe, promover a troca de conhecimentos e contribuir para a prestação de um serviço psicológico responsável, ético e de excelência.
+    </p>
+
+    <h2 class="secao-titulo">Quem somos e o que é este termo</h2>
+    <p>
+        Este é um termo de adesão à atividade voluntária, realizada sem salário, benefícios ou qualquer forma de vínculo empregatício. O CACS – Complexo Assistencial Cairbar Schutel atua como intermediador entre os(as) psicólogos(as) voluntários(as) e as pessoas atendidas da comunidade, viabilizando o acesso ao atendimento psicológico oferecido pelo projeto.
+    </p>
+
+    <h2 class="secao-titulo">O que o(a) voluntário(a) se compromete a fazer</h2>
+    <p>
+        O(a) psicólogo(a) voluntário(a) compromete-se a realizar atendimentos psicológicos dentro dos limites técnicos e éticos da profissão, mantendo seu registro profissional ativo junto ao CRP e observando integralmente o Código de Ética Profissional do Psicólogo, bem como as resoluções e demais normativas aplicáveis do CFP e do CRP. Compromete-se também a manter os registros clínicos essenciais, incluindo o prontuário psicológico, de maneira ética, segura, organizada e em conformidade com as normas profissionais. Sempre que necessário, especialmente diante de situações de risco, dúvidas éticas, dificuldades técnicas ou impasses clínicos, o(a) voluntário(a) deverá recorrer à supervisão técnica disponibilizada pelo projeto.
+    </p>
+
+    <h2 class="secao-titulo">Quantidade e horários combinados</h2>
+    <p>
+        O(a) psicólogo(a) voluntário(a) compromete-se a realizar 1 (um) atendimento por semana, conforme a disponibilidade previamente informada ao CACS.
+    </p>
+    <p>
+        O(a) psicólogo(a) voluntário(a) compromete-se, como regra geral, a conduzir os atendimentos dentro do modelo de psicoterapia breve, que compreende inicialmente 12 (doze) sessões, podendo esse número ser reduzido ou estendido conforme a avaliação técnica do profissional, às necessidades do paciente e a evolução do processo psicoterapêutico. A psicoterapia breve poderá ser conduzida independentemente da abordagem teórica adotada pelo(a) profissional, desde que respeitados os princípios técnicos e éticos da profissão.
+    </p>
+    <p>
+        Como referência para a organização dos atendimentos, recomenda-se, preferencialmente, a disponibilização de horários dentro do período comercial, compreendido entre 8h e 18h. Entretanto, o(a) psicólogo(a) possui autonomia para disponibilizar horários nos períodos matutino, vespertino ou noturno, de acordo com sua disponibilidade e com a organização do projeto. Também poderá, caso seja de seu interesse, disponibilizar atendimentos aos finais de semana, especialmente no período da manhã aos sábados.
+    </p>
+    <p>
+        Inicialmente, o(a) psicólogo(a) voluntário(a) receberá 1 (um) paciente para acompanhamento. Caso tenha disponibilidade e interesse em assumir novos casos, poderá solicitar ao CACS a inclusão de outros pacientes, observada sua capacidade de atendimento e a organização da demanda do projeto. A ampliação da quantidade de pacientes deverá ser previamente comunicada e alinhada com o CACS.
+    </p>
+    <p>
+        Eventuais alterações na quantidade de atendimentos, na disponibilidade de horários ou nos dias previamente informados deverão ser comunicadas ao CACS com antecedência mínima de 15 (quinze) dias, sempre que possível, de modo a permitir a reorganização do serviço e, principalmente, garantir a continuidade responsável dos atendimentos e o adequado acompanhamento dos pacientes.
+    </p>
+
+    <h2 class="secao-titulo">O que o CACS oferece</h2>
+    <p>
+        O CACS oferece ao(à) psicólogo(a) voluntário(a) uma estrutura de suporte destinada a facilitar a organização dos atendimentos e proporcionar condições adequadas para o desenvolvimento da prática clínica. Esse suporte envolve a intermediação administrativa, a disponibilização de materiais padronizados e a supervisão técnica, além de orientações relacionadas aos aspectos éticos e institucionais da atuação profissional.
+    </p>
+    <p>
+        <strong>Intermediação administrativa:</strong> o CACS realiza a intermediação administrativa entre o(a) psicólogo(a) voluntário(a) e as pessoas atendidas pelo projeto, incluindo os processos de triagem, encaminhamento e organização da agenda. Dessa forma, o(a) psicólogo(a) poderá informar previamente os dias e horários em que possui disponibilidade para atendimento, e o CACS realizará o encaminhamento dos pacientes de acordo com essa disponibilidade e com a demanda existente no projeto.
+    </p>
+    <p>
+        <strong>Materiais e suporte institucional:</strong> o CACS disponibiliza materiais padronizados destinados a auxiliar o(a) psicólogo(a) na organização e condução dos atendimentos, incluindo modelos de contrato terapêutico, registros clínicos e outros documentos pertinentes à prática profissional. O projeto também oferece suporte relacionado aos aspectos éticos e institucionais da atuação psicológica, considerando as normas, resoluções e orientações estabelecidas pelo Conselho Federal de Psicologia (CFP) e pelos Conselhos Regionais de Psicologia (CRP).
+    </p>
+    <p>
+        <strong>Supervisão técnica:</strong> o CACS disponibiliza supervisão técnica realizada por psicólogo(a), com encontros destinados ao acompanhamento, orientação e aprimoramento da atuação dos profissionais voluntários. A frequência ideal da supervisão é semanal, possibilitando um acompanhamento mais próximo dos casos e das demandas apresentadas pelo(a) voluntário(a). Caso não seja possível a participação semanal, o(a) psicólogo(a) deverá comunicar previamente a situação, podendo ser estabelecida, conforme disponibilidade e organização do projeto, uma frequência quinzenal.
+    </p>
+    <p>
+        A participação em supervisão técnica constitui parte importante da atuação no projeto. O(a) psicólogo(a) voluntário(a) deverá participar de, no mínimo, 1 (uma) supervisão por mês, salvo situações previamente justificadas e alinhadas com a coordenação ou com o(a) supervisor(a). A participação mínima tem como finalidade assegurar que o profissional tenha acesso regular ao suporte necessário para o desenvolvimento de sua atuação e para o acompanhamento responsável dos casos sob sua responsabilidade.
+    </p>
+    <p>
+        A supervisão oferecida pelo CACS não se limita às questões relacionadas à abordagem teórica utilizada pelo(a) psicólogo(a). Embora cada profissional possua autonomia para trabalhar de acordo com sua orientação teórica e técnica, a Psicologia é uma profissão regulamentada e submetida a princípios éticos, normas e resoluções profissionais que devem ser observados independentemente da abordagem adotada. Dessa forma, a supervisão também contempla questões relacionadas à conduta profissional, aos limites da atuação, ao manejo de situações específicas e ao cumprimento das normas estabelecidas pelo Sistema Conselhos de Psicologia.
+    </p>
+    <p>
+        A supervisão constitui, portanto, um espaço destinado à discussão de casos clínicos, esclarecimento de dúvidas, reflexão sobre a prática profissional, orientação quanto à elaboração e organização de prontuários, registros e documentos psicológicos, além do aprimoramento da prática e das competências clínicas do(a) profissional. Também representa uma oportunidade de ampliar os conhecimentos adquiridos por meio da experiência prática, permitindo que o(a) profissional reflita sobre suas intervenções, dificuldades e possibilidades de atuação.
+    </p>
+    <p>
+        O espaço de supervisão possui caráter democrático, colaborativo e norteador, sendo construído a partir das necessidades apresentadas pelo(a) profissional e das demandas identificadas pelo(a) supervisor(a). Nesse contexto, poderá haver troca de materiais, indicação de referências, discussão de possibilidades de manejo clínico e orientação quanto às condutas profissionais e às resoluções aplicáveis a cada situação. O objetivo não é limitar a autonomia técnica do(a) psicólogo(a), mas oferecer suporte para que sua atuação seja realizada de maneira ética, responsável e tecnicamente fundamentada.
+    </p>
+    <p>
+        A supervisão também poderá ser utilizada para discutir situações que ultrapassem questões estritamente clínicas, como dúvidas relacionadas a documentos, prontuários, encaminhamentos, limites da atuação profissional, manejo de situações de risco e outras questões institucionais ou éticas que possam surgir durante o acompanhamento dos pacientes.
+    </p>
+    <p>
+        A participação na supervisão pressupõe compromisso e comunicação. Em situações de ausência não justificada aos encontros previamente estabelecidos, o(a) supervisor(a) poderá entrar em contato com o(a) psicólogo(a) voluntário(a) para compreender a situação e verificar a necessidade de reorganização dos encontros. Quando a participação online ou síncrona não for possível, poderão ser avaliadas, diretamente com o(a) supervisor(a), alternativas de suporte assíncrono, desde que sejam adequadas à demanda apresentada e não comprometam a qualidade e a continuidade da supervisão.
+    </p>
+
+    <h2 class="secao-titulo">O que o CACS não faz</h2>
+    <p>
+        O CACS não dirige ou interfere nas decisões técnicas relacionadas aos atendimentos realizados pelo(a) psicólogo(a) voluntário(a), respeitando sua autonomia profissional e sua liberdade técnica para definir a condução de cada caso, dentro dos limites estabelecidos pela legislação, pelo Código de Ética Profissional do Psicólogo e pelas demais normas e resoluções aplicáveis à profissão.
+    </p>
+    <p>
+        Da mesma forma, o CACS não assume responsabilidade pelas condutas clínicas, intervenções, decisões terapêuticas ou demais atos praticados pelo(a) psicólogo(a) no exercício de sua atividade profissional. A responsabilidade técnica pelos atendimentos e pelas decisões tomadas durante o acompanhamento permanece sob responsabilidade do(a) profissional voluntário(a).
+    </p>
+    <p>
+        A atuação no projeto possui caráter voluntário, não havendo pagamento de salário, pró-labore, benefícios ou qualquer outra forma de remuneração pelo trabalho realizado. Eventuais despesas relacionadas às atividades do projeto somente poderão ser reembolsadas quando previamente autorizadas pelo CACS e mediante apresentação dos respectivos comprovantes.
+    </p>
+
+    <h2 class="secao-titulo">Regras profissionais (CRP/CFP)</h2>
+    <p>
+        A atuação do(a) psicólogo(a) voluntário(a) no CACS deverá observar integralmente o Código de Ética Profissional do Psicólogo, bem como as resoluções, normas e demais orientações estabelecidas pelo Conselho Federal de Psicologia (CFP) e pelo Conselho Regional de Psicologia (CRP). Isso inclui, entre outros aspectos, o adequado registro e manutenção do prontuário, o cumprimento do dever de sigilo profissional, a elaboração de documentos psicológicos conforme as normas vigentes e a observância das regras específicas aplicáveis aos atendimentos realizados na modalidade de teleatendimento ou presencial.
+    </p>
+    <p>
+        Nos atendimentos envolvendo crianças e adolescentes, o(a) profissional deverá observar as disposições específicas aplicáveis a esse público, incluindo as regras relativas ao consentimento, à participação dos responsáveis legais, ao sigilo profissional e às demais determinações previstas na legislação vigente, especialmente no Estatuto da Criança e do Adolescente (ECA), além das normas e resoluções profissionais aplicáveis.
+    </p>
+
+    <h2 class="secao-titulo">Sigilo e proteção de dados (LGPD)</h2>
+    <p>
+        O(a) psicólogo(a) voluntário(a) deverá observar rigorosamente o dever de sigilo profissional e as normas de proteção de dados aplicáveis, especialmente aquelas previstas na Lei Geral de Proteção de Dados Pessoais (LGPD) e nas normas do Sistema Conselhos de Psicologia. Para isso, deverá utilizar, sempre que possível, os canais de comunicação indicados pelo projeto e evitar o compartilhamento de informações sensíveis em mensagens abertas, grupos ou canais que não ofereçam segurança adequada.
+    </p>
+    <p>
+        Os documentos, prontuários, registros e demais informações relacionadas aos pacientes deverão ser armazenados em locais e sistemas seguros, com acesso restrito às pessoas que efetivamente necessitem dessas informações para o exercício de suas funções. O compartilhamento de dados deverá se limitar às informações estritamente necessárias para a finalidade pretendida, preservando-se, sempre que possível, a identidade e a privacidade da pessoa atendida.
+    </p>
+    <p>
+        Durante as supervisões, os casos clínicos poderão ser apresentados e discutidos para fins de orientação e aprimoramento profissional. Nesses momentos, o(a) psicólogo(a) deverá evitar a exposição de informações que permitam a identificação desnecessária da pessoa atendida, utilizando apenas os dados relevantes para a discussão técnica do caso.
+    </p>
+    <p>
+        Não é autorizada a gravação, por qualquer meio, dos atendimentos psicológicos realizados no âmbito do projeto ou das reuniões de supervisão, salvo quando houver autorização expressa e específica de todas as partes envolvidas e quando a gravação estiver de acordo com as normas éticas e legais aplicáveis. A vedação inclui gravações de áudio, vídeo, captura de tela, fotografias ou qualquer outro meio de registro audiovisual não autorizado.
+    </p>
+
+    <h2 class="secao-titulo">Combinações operacionais</h2>
+    <p>
+        O(a) psicólogo(a) voluntário(a) deverá, preferencialmente, assumir o compromisso de permanecer no projeto pelo período mínimo de 3 (três) meses, de modo a possibilitar a construção e a continuidade adequada dos acompanhamentos iniciados, sem prejuízo da possibilidade de encerramento da participação mediante comunicação prévia, nos termos estabelecidos neste termo.
+    </p>
+    <p>
+        Durante o acompanhamento, caberá ao(à) profissional realizar o preenchimento e a atualização dos documentos clínicos necessários, incluindo a anamnese e o termo de evolução do paciente, mantendo os registros organizados, atualizados e em conformidade com as normas profissionais vigentes.
+    </p>
+    <p>
+        A confirmação, alteração ou necessidade de reagendamento das sessões deverá ser realizada pelos canais oficiais indicados pelo projeto, de modo a manter a organização da agenda e possibilitar o adequado acompanhamento administrativo dos atendimentos.
+    </p>
+    <p>
+        Em caso de ausência do paciente ou do(a) profissional, deverão ser observadas as orientações estabelecidas pelo projeto, incluindo, sempre que possível, a comunicação com antecedência mínima de 24 (vinte e quatro) horas. A ocorrência de 2 (duas) faltas sem justificativa poderá resultar em uma reavaliação do acompanhamento e das condições de permanência do paciente no projeto, considerando as circunstâncias do caso.
+    </p>
+    <p>
+        O encerramento do acompanhamento deverá ocorrer de maneira responsável, evitando interrupções abruptas sempre que as condições clínicas permitirem. O(a) profissional deverá planejar o encerramento, realizar as orientações necessárias à pessoa atendida e registrar adequadamente as informações pertinentes no prontuário, incluindo, quando aplicável, orientações para continuidade do cuidado ou encaminhamento para outro serviço.
+    </p>
+
+    <h2 class="secao-titulo">Certificação e documentos comprobatórios</h2>
+    <p>
+        A emissão de certificado e demais documentos comprobatórios de participação no projeto estará condicionada ao cumprimento de, no mínimo, 3 (três) meses de atuação voluntária, à realização de pelo menos 1 (um) atendimento psicológico e à participação nas atividades de supervisão previstas pelo projeto.
+    </p>
+
+    <h2 class="secao-titulo">Captação de pacientes e utilização de dados</h2>
+    <p>
+        Durante sua participação no projeto, o(a) psicólogo(a) voluntário(a) compromete-se a não utilizar os pacientes encaminhados pelo CACS, bem como seus dados pessoais, contatos ou informações obtidas em razão do atendimento, para fins de captação de clientes particulares, divulgação de serviços próprios, oferta de atendimentos particulares ou qualquer outra finalidade alheia às atividades do projeto.
+    </p>
+    <p>
+        O vínculo estabelecido entre o(a) profissional e a pessoa atendida no âmbito do CACS deverá permanecer restrito às finalidades do atendimento psicológico oferecido pela instituição, observando-se o sigilo profissional, a proteção de dados e as normas éticas aplicáveis à profissão.
+    </p>
+    <p>
+        Eventual continuidade do acompanhamento em caráter particular após a conclusão do atendimento oferecido pelo CACS deverá ocorrer somente após o encerramento do vínculo institucional e mediante decisão livre e independente do paciente e do(a) profissional, observadas as disposições deste termo, o Código de Ética Profissional do Psicólogo e demais normas aplicáveis. A eventual continuidade particular não poderá ser utilizada como justificativa para abreviar, interromper ou modificar o atendimento oferecido gratuitamente pelo CACS com a finalidade de direcionar o paciente para atendimento particular.
+    </p>
+
+    <h2 class="secao-titulo">Encerramento da participação voluntária</h2>
+    <p>
+        O(a) psicólogo(a) voluntário(a) poderá solicitar o encerramento de sua participação no projeto a qualquer momento, mediante comunicação prévia ao CACS com antecedência mínima de 15 (quinze) dias. Esse período tem como finalidade possibilitar a organização da transição dos casos em acompanhamento, permitindo que sejam adotadas as medidas necessárias para evitar a interrupção inadequada do atendimento e garantir a continuidade responsável do cuidado.
+    </p>
+    <p>
+        O CACS também poderá encerrar a participação do(a) voluntário(a) no projeto quando forem identificadas situações que comprometam a qualidade, a segurança ou a regularidade dos atendimentos, incluindo, entre outras hipóteses, descumprimento das normas éticas e profissionais, ausência reiterada ou injustificada, condutas que possam representar risco à pessoa atendida, descumprimento das obrigações estabelecidas neste termo ou utilização inadequada dos recursos e canais disponibilizados pelo projeto.
+    </p>
+    <p>
+        Sempre que as circunstâncias permitirem, o encerramento da participação será comunicado ao(à) profissional, possibilitando os esclarecimentos necessários e a organização da transição dos pacientes sob sua responsabilidade. Em situações que envolvam risco imediato à pessoa atendida, violação grave de normas éticas ou outras circunstâncias que exijam intervenção imediata, o CACS poderá adotar as medidas necessárias para proteção do paciente e da própria instituição, inclusive interrompendo imediatamente a atuação do(a) voluntário(a), sem prejuízo das demais providências cabíveis.
+    </p>
+
+    <h2 class="secao-titulo">Limites da atuação institucional do(a) voluntário(a)</h2>
+    <p>
+        A atuação do(a) psicólogo(a) voluntário(a) está restrita às atividades previstas neste termo e às finalidades do projeto. O(a) voluntário(a) não possui autorização para representar o CACS perante terceiros, assumir obrigações em nome da instituição, estabelecer compromissos institucionais, utilizar a identidade visual, nome ou marca do CACS para finalidades particulares ou realizar qualquer atividade que implique manifestação oficial da instituição sem autorização prévia.
+    </p>
+
+    <h2 class="secao-titulo">Continuidade do atendimento após o encerramento do acompanhamento pelo CACS</h2>
+    <p>
+        O atendimento psicológico oferecido pelo CACS é gratuito ao paciente, não sendo permitida a cobrança de qualquer valor pela assistência psicológica realizada no âmbito do projeto. Após a conclusão do período de acompanhamento disponibilizado pelo CACS, caso exista interesse na continuidade do atendimento, caberá exclusivamente ao paciente e ao(à) profissional responsável decidir sobre os próximos encaminhamentos ou sobre eventual continuidade do acompanhamento, respeitando-se a autonomia e as normas éticas da profissão. A partir desse momento, qualquer condição estabelecida entre paciente e profissional, incluindo valores, forma de pagamento, frequência, modalidade de atendimento ou demais acordos relacionados à continuidade do acompanhamento, será de responsabilidade exclusiva das partes envolvidas, não cabendo ao CACS intermediar, administrar, estabelecer ou se responsabilizar por essa relação privada.
+    </p>
+
+    <h2 class="secao-titulo">Guarda e responsabilidade pelos registros psicológicos</h2>
+    <p>
+        Os registros decorrentes dos atendimentos psicológicos realizados no âmbito do projeto deverão ser mantidos de forma organizada, segura e acessível exclusivamente às pessoas autorizadas, observando-se o sigilo profissional, a legislação de proteção de dados e as normas do Sistema Conselhos de Psicologia.
+    </p>
+    <p>
+        O(a) psicólogo(a) voluntário(a) permanece responsável pela elaboração, integridade, qualidade e atualização dos registros decorrentes dos atendimentos que realizar. A guarda, o armazenamento, o controle de acesso e a conservação dos documentos serão realizados conforme os procedimentos institucionais definidos pelo CACS, em conformidade com a legislação vigente, as normas de proteção de dados e as regulamentações do Sistema Conselhos de Psicologia.
+    </p>
+    <p>
+        No encerramento da participação do(a) voluntário(a) no projeto, os registros e documentos relacionados aos pacientes atendidos deverão permanecer sob a guarda institucional definida pelo CACS, observadas as normas profissionais e legais aplicáveis. O(a) profissional não poderá retirar, copiar, transferir, compartilhar ou utilizar tais documentos ou dados para finalidade diversa daquela relacionada à continuidade, ao encerramento adequado do atendimento ou ao cumprimento de obrigação legal ou profissional.
+    </p>
+    <p>
+        Eventual acesso, transferência ou disponibilização dos registros após o encerramento da participação do(a) voluntário(a) deverá ocorrer somente quando houver fundamento legal, necessidade relacionada à continuidade ou ao encerramento do atendimento, determinação do Conselho Federal ou Regional de Psicologia, solicitação de autoridade competente ou outra hipótese expressamente autorizada pela legislação aplicável.
+    </p>
+
+    <h2 class="secao-titulo">Disposições gerais</h2>
+    <p>
+        O presente Termo de Adesão ao Serviço Voluntário estabelece as condições gerais para a participação do(a) psicólogo(a) voluntário(a) no projeto desenvolvido pelo CACS, devendo sua interpretação e aplicação ocorrer em conjunto com a Lei nº 9.608/1998, o Código de Ética Profissional do Psicólogo, as resoluções e demais normas vigentes do Conselho Federal de Psicologia (CFP) e do Conselho Regional de Psicologia (CRP), bem como com as demais legislações aplicáveis à atividade profissional e ao serviço voluntário.
+    </p>
+    <p>
+        As disposições deste termo têm como finalidade organizar o funcionamento do projeto, estabelecer responsabilidades, delimitar atribuições e proporcionar maior clareza quanto à atuação do(a) psicólogo(a) voluntário(a), sem afastar ou restringir sua autonomia técnica e profissional. O(a) psicólogo(a) permanece responsável pelos atos praticados no exercício da profissão, devendo atuar somente dentro de suas competências, capacitação pessoal, teórica e técnica e em conformidade com as normas profissionais vigentes.
+    </p>
+    <p>
+        O presente termo não substitui o contrato ou acordo terapêutico estabelecido entre o(a) psicólogo(a) e a pessoa atendida, nem substitui os documentos clínicos e registros profissionais necessários à prestação do serviço psicológico. As condições específicas do atendimento deverão ser apresentadas e acordadas com a pessoa atendida, respeitando-se sua autonomia, seus direitos e os limites éticos da atuação profissional.
+    </p>
+    <p>
+        Eventuais situações não previstas neste termo serão analisadas pelo CACS e pelo(a) profissional envolvido(a), considerando-se as circunstâncias concretas do caso, as finalidades do projeto, as normas institucionais e, prioritariamente, a legislação vigente, as resoluções do Sistema Conselhos de Psicologia e os princípios éticos aplicáveis.
+    </p>
+    <p>
+        O CACS poderá promover ajustes e atualizações em seus procedimentos operacionais, materiais, fluxos internos, canais de comunicação e orientações administrativas sempre que necessário ao aprimoramento do projeto, à adequação às normas vigentes ou à melhoria da qualidade e segurança dos serviços oferecidos. Alterações que impliquem modificação das condições essenciais da participação voluntária ou das responsabilidades assumidas pelo(a) profissional deverão ser comunicadas aos(às) voluntários(as).
+    </p>
+    <p>
+        As orientações administrativas e institucionais fornecidas pelo CACS não poderão ser interpretadas como determinação ou interferência na autonomia técnica do(a) psicólogo(a). Questões relacionadas à avaliação, diagnóstico, intervenção, condução psicoterapêutica, encaminhamento e demais decisões clínicas permanecerão sob responsabilidade técnica do(a) profissional, observadas as normas éticas e legais aplicáveis.
+    </p>
+    <p>
+        O(a) voluntário(a) compromete-se a comunicar ao CACS, sempre que necessário, situações que possam comprometer a continuidade, a segurança ou a regularidade dos atendimentos, especialmente mudanças relevantes em sua disponibilidade, impossibilidade de continuidade de determinado caso, situações de risco, impedimentos profissionais ou outras circunstâncias que demandem reorganização do acompanhamento.
+    </p>
+    <p>
+        O CACS e o(a) psicólogo(a) voluntário(a) comprometem-se a preservar o sigilo profissional, a confidencialidade e a proteção dos dados das pessoas atendidas, utilizando as informações obtidas no âmbito do projeto exclusivamente para as finalidades relacionadas à prestação e à organização dos serviços psicológicos, nos limites estabelecidos pela legislação e pelas normas profissionais aplicáveis.
+    </p>
+    <p>
+        É vedada a utilização da participação no projeto, dos pacientes encaminhados pelo CACS, de seus dados, relatos, imagens, depoimentos ou qualquer informação obtida em razão da atuação voluntária como instrumento de autopromoção, publicidade, captação de pacientes ou divulgação de serviços particulares. A participação no projeto deverá permanecer vinculada à finalidade social e assistencial estabelecida neste termo, sem prejuízo do direito do(a) profissional de realizar sua publicidade profissional de forma independente e em conformidade com as normas do Sistema Conselhos de Psicologia. O CFP estabelece parâmetros específicos para publicidade profissional e veda, entre outras condutas, a indução de pessoas à contratação de serviços e a utilização inadequada da publicidade.
+    </p>
+    <p>
+        Eventual continuidade do atendimento em caráter particular, após o encerramento do acompanhamento oferecido pelo CACS, deverá observar integralmente as condições estabelecidas na cláusula específica deste termo, não podendo decorrer de abordagem, pressão, indução ou aproveitamento da situação de vulnerabilidade da pessoa atendida.
+    </p>
+    <p>
+        A eventual tolerância de qualquer das partes quanto ao descumprimento de determinada disposição deste termo não será interpretada como renúncia, alteração ou perda do direito de exigir o cumprimento das demais condições estabelecidas.
+    </p>
+    <p>
+        Caso qualquer disposição deste termo venha a ser considerada inválida, inaplicável ou incompatível com legislação, resolução profissional ou determinação de órgão competente, as demais disposições permanecerão válidas, devendo a disposição afetada ser ajustada ou interpretada de maneira compatível com a legislação vigente e, sempre que possível, preservando-se sua finalidade original.
+    </p>
+    <p>
+        Este termo poderá ser complementado por orientações, procedimentos operacionais, materiais institucionais e documentos específicos disponibilizados pelo CACS, desde que tais instrumentos sejam compatíveis com as disposições deste termo, com a legislação vigente e com as normas do Sistema Conselhos de Psicologia.
+    </p>
+    <p>
+        Em caso de conflito entre orientação institucional e norma legal, resolução profissional ou determinação do Conselho Regional ou Federal de Psicologia, prevalecerão a legislação e as normas profissionais aplicáveis, cabendo ao(à) psicólogo(a), quando necessário, buscar orientação junto ao respectivo Conselho de Psicologia e/ou à supervisão técnica disponibilizada pelo projeto.
+    </p>
+
+    <div class="bloco-declaracao">
+        <p style="margin-bottom: 0;">
+            Declaro que li, compreendi e estou de acordo com as condições estabelecidas neste termo, reconhecendo que minha participação no CACS possui natureza voluntária, nos termos da Lei nº 9.608/1998, não caracterizando vínculo empregatício, relação de trabalho remunerada ou obrigação de pagamento por parte da instituição. Declaro, ainda, estar ciente de que minha atuação deverá observar integralmente o Código de Ética Profissional do Psicólogo, as normas e resoluções do CFP e do CRP, bem como as orientações, procedimentos e regras operacionais estabelecidos pelo CACS para o desenvolvimento das atividades voluntárias.
+        </p>
+    </div>
+
+    <p class="data-local">
+        São Paulo/SP, <span th:text="${dataGeracao}">____ de ______________ de 202_</span>.
+    </p>
+
+    <table class="tabela-assinaturas">
+        <tr>
+            <td>
+                <strong>Nome do(a) Psicólogo(a) Voluntário(a):</strong><br />
+                <span th:text="${nomeCompleto}">NOME</span> | <strong>CRP:</strong> <span th:text="${numCrp}">NÚMERO</span>
+                <div class="linha-assinatura">
+                    Assinatura do(a) Psicólogo(a) Voluntário(a)
+                </div>
+            </td>
+            <td>
+                <strong>Representante do CACS:</strong><br />
+                Mariana Penido | <strong>Função:</strong> Gerente de Projeto
+                <div class="linha-assinatura">
+                    Assinatura da Representante do CACS
+                </div>
+            </td>
+        </tr>
+    </table>
+
+</body>
+</html>

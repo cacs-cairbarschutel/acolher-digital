@@ -1,5 +1,68 @@
+# ==============================================================================
+# AcolherDigital (CACS) — .gitignore da raiz
+# ==============================================================================
+
+# Variáveis de ambiente e segredos (nunca versionar)
+.env
+.env.*
+!.env.example
+*.local
+
+# Chaves, certificados e credenciais externas (Google Drive Service Account, JWT, TLS)
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.crt
+*service-account*.json
+*credentials*.json
+application-local.yml
+application-local.yaml
+application-local.properties
+application-secret.*
+
+# Planilhas e dumps/backups locais de banco (proteção LGPD)
+*.xlsx
+*.xls
+*.sql.gz
+*.dump
+*.bak
+*.sqlite
+*.db
+
+# Dependências e builds (Front-end)
+node_modules/
+dist/
+dist-ssr/
+*.tsbuildinfo
+
+# Back-end Java / Spring Boot (Maven & Gradle)
+target/
+build/
+.gradle/
+*.class
+*.jar
+*.war
+*.ear
+!**/src/main/**/wrapper/maven-wrapper.jar
+!**/gradle/wrapper/gradle-wrapper.jar
+
+# Testes, cobertura, caches e deploy
+coverage/
+.vite/
+.vitest/
+.eslintcache
+.turbo/
+.vercel/
+playwright-report/
+test-results/
+tmp/
+*.tmp
+
 # Logs
-logs
+logs/
 *.log
 npm-debug.log*
 yarn-debug.log*
@@ -7,23 +70,19 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
-node_modules
-dist
-dist-ssr
-*.local
-
-# Editor directories and files
+# Editores, IDEs e sistema operacional
 .vscode/*
 !.vscode/extensions.json
-.idea
+.idea/
+*.iml
+.classpath
+.project
+.settings/
 .DS_Store
+Thumbs.db
+Desktop.ini
 *.suo
 *.ntvs*
 *.njsproj
 *.sln
 *.sw?
-
-# Local docs (mantem apenas o DESIGN.md na pasta docs/)
-docs/*
-!docs/DESIGN.md
-

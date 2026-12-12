@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <title>Termo de Compromisso do Paciente – Atendimento Gratuito de Psicologia</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 34mm 18mm 26mm 18mm;
+            border-top: 8pt solid #b86be0;
+            border-bottom: 8pt solid #b86be0;
+
+            @top-center {
+                content: element(cabecalho-institucional);
+                width: 100%;
+            }
+
+            @bottom-center {
+                content: element(rodape-institucional);
+                width: 100%;
+            }
+        }
+
+        body {
+            font-family: "Liberation Sans", "DejaVu Sans", Arial, sans-serif;
+            font-size: 10.5pt;
+            line-height: 1.48;
+            color: #1f2937;
+            margin: 0;
+            padding: 0;
+            background-image: url("classpath:/static/images/marca-dagua-cacs.png");
+            background-repeat: no-repeat;
+            background-position: center center;
+            background-size: 380pt auto;
+        }
+
+        .cabecalho {
+            position: running(cabecalho-institucional);
+            text-align: center;
+            padding-top: 6mm;
+        }
+
+        .cabecalho img {
+            height: 20mm;
+            width: auto;
+        }
+
+        .rodape {
+            position: running(rodape-institucional);
+            text-align: center;
+            font-size: 8pt;
+            line-height: 1.3;
+            color: #4b5563;
+            padding-bottom: 3mm;
+        }
+
+        .rodape img {
+            height: 7mm;
+            width: auto;
+            margin-bottom: 1mm;
+        }
+
+        .rodape a {
+            color: #374151;
+            text-decoration: underline;
+        }
+
+        h1.titulo-principal {
+            font-size: 12.5pt;
+            font-weight: bold;
+            text-align: center;
+            text-transform: uppercase;
+            color: #2b4c7e;
+            margin: 0 0 12pt 0;
+            letter-spacing: 0.3pt;
+        }
+
+        .quadro-identificacao {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 14pt;
+            background-color: #f8fafc;
+        }
+
+        .quadro-identificacao td {
+            border: 0.8pt solid #cbd5e1;
+            padding: 5pt 8pt;
+            font-size: 9.8pt;
+            vertical-align: top;
+        }
+
+        .quadro-responsavel {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 14pt;
+            background-color: #fefce8;
+        }
+
+        .quadro-responsavel th {
+            border: 0.8pt solid #cbd5e1;
+            background-color: #f1f5f9;
+            padding: 5pt 8pt;
+            font-size: 9.5pt;
+            text-align: left;
+            color: #2b4c7e;
+        }
+
+        .quadro-responsavel td {
+            border: 0.8pt solid #cbd5e1;
+            padding: 5pt 8pt;
+            font-size: 9.8pt;
+        }
+
+        h2.secao-titulo {
+            font-size: 11pt;
+            font-weight: bold;
+            color: #2b4c7e;
+            margin: 12pt 0 5pt 0;
+            page-break-after: avoid;
+        }
+
+        p {
+            text-align: justify;
+            margin: 0 0 8pt 0;
+        }
+
+        .bloco-declaracao {
+            margin-top: 12pt;
+            padding: 8pt 10pt;
+            background-color: #f8fafc;
+            border-left: 3pt solid #2b4c7e;
+            font-weight: bold;
+        }
+
+        .data-local {
+            margin-top: 14pt;
+            text-align: right;
+            font-size: 10pt;
+        }
+
+        .tabela-assinaturas {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 22pt;
+            page-break-inside: avoid;
+        }
+
+        .tabela-assinaturas td {
+            width: 50%;
+            vertical-align: bottom;
+            padding: 6pt 10pt 6pt 0;
+            font-size: 9.5pt;
+        }
+
+        .linha-assinatura {
+            margin-top: 28pt;
+            border-top: 1pt solid #1f2937;
+            padding-top: 4pt;
+            width: 92%;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="cabecalho">
+        <img src="classpath:/static/images/logo-cacs.png" alt="Acolhimento Psicológico do CACS" />
+    </div>
+
+    <div class="rodape">
+        <img src="classpath:/static/images/icone-cacs.png" alt="Ícone CACS" /><br />
+        <strong>Projeto de Acolhimento Psicológico do CACS</strong><br />
+        Rua Francisco Preto, 213, Vila Morse, São Paulo/SP<br />
+        <a href="https://cacs-cairbarschutel.org.br/">https://cacs-cairbarschutel.org.br/</a> | (11) 3742-0516 / (11) 93290-0699
+    </div>
+
+    <h1 class="titulo-principal">TERMO DE COMPROMISSO DO PACIENTE – ATENDIMENTO GRATUITO DE PSICOLOGIA</h1>
+
+    <table class="quadro-identificacao">
+        <tr>
+            <td colspan="2"><strong>Nome Completo:</strong> <span th:text="${nomeCompleto}"></span></td>
+        </tr>
+        <tr>
+            <td style="width: 50%;"><strong>CPF:</strong> <span th:text="${cpf}"></span></td>
+            <td style="width: 50%;"><strong>Data de Nascimento:</strong> <span th:text="${dataNascimento}"></span></td>
+        </tr>
+        <tr>
+            <td><strong>Nacionalidade:</strong> <span th:text="${nacionalidade != null ? nacionalidade : 'brasileira'}">brasileira</span></td>
+            <td><strong>E-mail:</strong> <span th:text="${email}"></span></td>
+        </tr>
+        <tr>
+            <td colspan="2"><strong>Endereço Residencial:</strong> <span th:text="${enderecoCompleto}"></span></td>
+        </tr>
+        <tr>
+            <td><strong>Celular:</strong> <span th:text="${telefone}"></span></td>
+            <td><strong>Contato de Emergência:</strong> <span th:text="${contatoEmergencia}"></span></td>
+        </tr>
+    </table>
+
+    <table class="quadro-responsavel" th:if="${menorDeQuinzeAnos}">
+        <tr>
+            <th colspan="2">DADOS DO RESPONSÁVEL LEGAL (PACIENTE COM IDADE IGUAL OU INFERIOR A 15 ANOS)</th>
+        </tr>
+        <tr>
+            <td colspan="2"><strong>Nome do Responsável Legal:</strong> <span th:text="${nomeResponsavelLegal}"></span></td>
+        </tr>
+        <tr>
+            <td style="width: 50%;"><strong>CPF do Responsável:</strong> <span th:text="${cpfResponsavelLegal}"></span></td>
+            <td style="width: 50%;"><strong>Contato do Responsável:</strong> <span th:text="${contatoResponsavelLegal}"></span></td>
+        </tr>
+    </table>
+
+    <h2 class="secao-titulo">INTRODUÇÃO</h2>
+    <p>
+        Este acordo foi elaborado com o intuito de assegurar que o paciente compreenda plenamente seus direitos e responsabilidades durante o processo psicoterapêutico. Além disso, visa esclarecer questões éticas relevantes, promovendo um ambiente propício ao progresso e crescimento durante as sessões de psicoterapia. O CACS oferece atendimento psicológico gratuito por meio da psicoterapia breve, com média de 12 sessões, sem custos financeiros ao paciente.
+    </p>
+    <p>
+        O atendimento psicológico é diferente da avaliação psicológica e da avaliação neuropsicológica, que possuem objetivos e procedimentos específicos. Quando houver necessidade de avaliação, emissão de documentos psicológicos ou outras demandas que ultrapassem o serviço oferecido, o paciente poderá ser orientado e/ou encaminhado para outro serviço, conforme avaliação do profissional responsável.
+    </p>
+
+    <h2 class="secao-titulo">1. Compromisso</h2>
+    <p>
+        Os atendimentos psicológicos ocorrem, em geral, uma vez por semana, em horários previamente acordados entre o paciente e o profissional de Psicologia. Portanto, deve-se comparecer aos atendimentos nos dias e horários previamente agendados. Geralmente, os atendimentos ocorrem em horário comercial, compreendido entre 8h e 18h. Eventuais atendimentos fora desse período ficam condicionados à disponibilidade e à avaliação do profissional responsável.
+    </p>
+    <p>
+        Em caso de necessidade de remarcação ou cancelamento, o paciente deverá avisar com antecedência mínima de 24 horas. Faltas sem aviso prévio serão toleradas somente em casos de urgência, como hospitalização. Ressalta-se que a remarcação estará condicionada à disponibilidade e à compatibilidade de agenda do(a) profissional responsável.
+    </p>
+    <p>
+        Considerando as particularidades e a rotatividade do atendimento psicológico, é importante estar ciente de que a ausência sem justificativa poderá implicar a perda da vaga, que poderá ser disponibilizada a outro paciente. Nesse caso, o paciente será previamente comunicado sobre o desligamento.
+    </p>
+    <p>
+        As sessões têm duração de 50 minutos. Em caso de atraso, será concedida uma tolerância de até 15 minutos, permanecendo 35 minutos para a realização da sessão.
+    </p>
+    <p>
+        Qualquer situação específica ou excepcional deverá ser tratada diretamente com o(a) profissional responsável. O profissional possui autonomia para avaliar e negociar com o paciente as possibilidades mais adequadas para cada situação.
+    </p>
+    <p>
+        O CACS não realiza qualquer tipo de intermediação financeira entre pacientes e profissionais. Ao final do processo terapêutico, o paciente poderá optar pelo encerramento do atendimento ou, caso necessário, dar continuidade ao acompanhamento com outro profissional. Também poderá negociar diretamente com o profissional responsável a continuidade do atendimento. Caso opte pela continuidade diretamente com o(a) profissional, o CACS fica desobrigado de prestar qualquer suporte ou intermediação após o encerramento do vínculo institucional.
+    </p>
+
+    <h2 class="secao-titulo">2. Respeito e Conduta</h2>
+    <p>
+        Manter postura respeitosa com o(a) psicólogo(a), demais profissionais do CACS e pacientes. Respeitar as regras da instituição/serviço e o ambiente destinado a atendimento.
+    </p>
+
+    <h2 class="secao-titulo">3. Confidencialidade</h2>
+    <p>
+        Reconheço que o atendimento seguirá os princípios éticos da Psicologia, especialmente o sigilo profissional. As sessões não deverão ser gravadas, reproduzidas ou divulgadas, por qualquer das partes, sem prévia autorização expressa e observância das normas éticas e legais aplicáveis. O descumprimento desta disposição poderá resultar na revisão ou encerramento do atendimento, conforme a gravidade da situação e avaliação do profissional responsável.
+    </p>
+    <p>
+        Estou ciente de que informações poderão ser discutidas em supervisão, mantendo-se a confidencialidade de minha identidade.
+    </p>
+    <p>
+        O CACS tem o compromisso de oferecer o melhor suporte aos seus pacientes. Dessa forma, os profissionais contam, quando necessário, com supervisão de profissionais experientes, como forma de apoio à condução dos atendimentos. A discussão de casos em supervisão faz parte do processo de supervisão profissional, preservando-se os dados que permitam identificação, quando possível.
+    </p>
+    <p>
+        As supervisões seguem os mesmos princípios éticos, preservando a integridade, o sigilo e a privacidade dos pacientes. A discussão de casos deve ocorrer exclusivamente em contextos profissionais e entre pares da Psicologia, sendo proibida a gravação, divulgação ou compartilhamento desse conteúdo em qualquer meio.
+    </p>
+
+    <h2 class="secao-titulo">4. Natureza do Atendimento</h2>
+    <p>
+        O atendimento é gratuito ao paciente, não havendo cobrança de qualquer valor pela assistência psicológica oferecida no âmbito do CACS. Após a conclusão dos atendimentos, fica a critério do paciente e do(a) profissional responsável definir os próximos encaminhamentos ou a continuidade do acompanhamento.
+    </p>
+    <p>
+        A partir desse momento, eventuais condições, valores, pagamentos ou demais acordos estabelecidos entre paciente e profissional serão de responsabilidade das partes envolvidas, não cabendo ao CACS intermediar ou administrar essa relação privada.
+    </p>
+    <p>
+        O atendimento possui caráter de escuta e acolhimento psicológico, não substituindo, quando necessário, tratamentos médicos ou psiquiátricos.
+    </p>
+    <p>
+        Em situações de emergência ou risco iminente, o paciente deverá buscar imediatamente os serviços de urgência e emergência disponíveis em sua região. O atendimento oferecido pelo CACS não se destina ao manejo de situações de emergência.
+    </p>
+
+    <h2 class="secao-titulo">5. Vigência</h2>
+    <p>
+        Este Termo é válido a partir da data de sua assinatura, enquanto durar o atendimento do paciente, podendo ser rescindido a qualquer momento por decisão do paciente ou do(a) profissional responsável.
+    </p>
+
+    <h2 class="secao-titulo">Disposições Finais</h2>
+    <p>
+        O paciente é livre para interromper o acompanhamento psicológico a qualquer momento, sem qualquer ônus. Recomenda-se, entretanto, que comunique previamente o(a) profissional responsável, para que o encerramento do acompanhamento seja realizado de forma adequada.
+    </p>
+    <p>
+        A privacidade das comunicações entre paciente e psicólogo(a) é protegida pelo Código de Ética Profissional. Os dados e informações compartilhados no atendimento devem ser tratados de acordo com as normas éticas da profissão e com a Lei Geral de Proteção de Dados (LGPD).
+    </p>
+    <p>
+        O paciente também tem o direito de fornecer feedback à instituição, contribuindo para o aprimoramento dos serviços prestados. O feedback será tratado de forma sigilosa e utilizado exclusivamente para fins de avaliação, melhoria e manutenção da qualidade do serviço oferecido.
+    </p>
+    <p>
+        O encerramento ou desligamento do atendimento poderá ocorrer por decisão do paciente, do(a) profissional responsável ou da instituição, quando houver motivos que impeçam a continuidade do acompanhamento, sempre que possível com comunicação prévia ao paciente e orientação quanto aos encaminhamentos pertinentes.
+    </p>
+
+    <div class="bloco-declaracao">
+        Declaro que li, compreendi e concordo com todas as condições acima.
+    </div>
+
+    <p class="data-local">
+        São Paulo/SP, <span th:text="${dataGeracao}">____ de ______________ de 202_</span>.
+    </p>
+
+    <table class="tabela-assinaturas">
+        <tr>
+            <td>
+                <div class="linha-assinatura">
+                    <span th:if="${!menorDeQuinzeAnos}">Assinatura do(a) Paciente</span>
+                    <span th:if="${menorDeQuinzeAnos}">
+                        Assinatura do(a) Responsável Legal<br />
+                        <small th:text="${nomeResponsavelLegal} + ' — CPF: ' + ${cpfResponsavelLegal}"></small>
+                    </span>
+                </div>
+            </td>
+            <td>
+                <div class="linha-assinatura">
+                    Nome e Assinatura da Responsável pelo Projeto
+                </div>
+            </td>
+        </tr>
+    </table>
+
+</body>
+</html>

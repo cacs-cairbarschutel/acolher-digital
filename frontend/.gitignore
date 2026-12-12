@@ -12,11 +12,14 @@ dist-ssr/
 !.env.example
 *.local
 
-# Testing, coverage & caches
+# Testing, coverage, caches & deploy
 coverage/
 .vitest/
 .vite/
 .eslintcache
+.vercel/
+playwright-report/
+test-results/
 
 # Logs
 logs/
@@ -33,6 +36,7 @@ lerna-debug.log*
 .idea/
 .DS_Store
 Thumbs.db
+Desktop.ini
 *.suo
 *.ntvs*
 *.njsproj
